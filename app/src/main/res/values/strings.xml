@@ -1,0 +1,23 @@
+<resources>
+    <string name="app_name">Sheildlenz</string>
+    <string name="accessibility_service_description">Sheildlenz accessibility service identifies the active foreground application package and enables emergency return-to-home actions when inappropriate visual content is detected. No keystrokes or private messages are ever collected.</string>
+    <string name="device_admin_description">Sheildlenz Device Administrator privileges allow Strict Device Owner application suspension policy enforcement.</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_status">Status</string>
+    <string name="nav_edits">Edits</string>
+    <string name="nav_parents">Parents</string>
+    <string name="nav_about">About</string>
+    <string name="section_safe_dns">Safe DNS &amp; Blocklists</string>
+    <string name="section_bedtime_budgets">Bedtime &amp; App Budgets</string>
+    <string name="section_app_language">App Language</string>
+    <string name="about_gpl_title">Open-Source License (GPL v3)</string>
+    <string name="browser_app_name">SakeAura</string>
+    <string name="widget_sheildlenz_description">Sheildlenz Shield status and 1-tap SakeAura browser launcher</string>
+    <string name="widget_open_browser">Open SakeAura</string>
+    <string name="widget_shield_label">Open Shield</string>
+    <string name="widget_timer_ready_subtitle">24/7 Protection Timer</string>
+    <string name="service_protection_description">On-device TFLite screen protection monitor checking visual frames strictly locally on device.</string>
+    <string name="service_lockdown_description">Maintains active Guardian safety lockdown countdown across device restarts.</string>
+    <string name="service_safedns_description">Local zero-battery DNS filter blocking adult and unsafe domains without remote logging.</string>
+    <string name="service_download_description">Downloads and verifies official app updates requested by the user.</string>
+</resources>
