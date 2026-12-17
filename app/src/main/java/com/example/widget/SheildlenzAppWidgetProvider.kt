@@ -10,8 +10,8 @@ import android.graphics.Color
 import android.widget.RemoteViews
 import com.example.MainActivity
 import com.example.R
+import com.example.core.update.SakeAuraDownloader
 import com.example.di.AegisContainer
-import com.example.ui.browser.HomeShortcutHelper
 import com.example.ui.components.createSafeBrowserBrandBitmap
 
 class SheildlenzAppWidgetProvider : AppWidgetProvider() {
@@ -108,9 +108,10 @@ class SheildlenzAppWidgetProvider : AppWidgetProvider() {
             views.setTextViewText(R.id.widget_timer_value, timerValue)
             views.setTextColor(R.id.widget_timer_value, Color.parseColor(timerColorHex))
 
+            val sakeAuraInstalled = SakeAuraDownloader.isSakeAuraInstalled(appCtx)
             val browserBitmap = createSafeBrowserBrandBitmap(
                 sizePx = 128,
-                isProUnlocked = prefs.fullBrowserEngineInstalled.value
+                isProUnlocked = sakeAuraInstalled
             )
             views.setImageViewBitmap(R.id.widget_browser_icon, browserBitmap)
 
@@ -125,7 +126,10 @@ class SheildlenzAppWidgetProvider : AppWidgetProvider() {
             )
             views.setOnClickPendingIntent(R.id.widget_btn_shield, shieldPending)
 
-            val browserIntent = HomeShortcutHelper.buildStandaloneBrowserIntent(appCtx)
+            val browserIntent = (appCtx.packageManager.getLaunchIntentForPackage(SakeAuraDownloader.SAKEAURA_PACKAGE_NAME)
+                ?: Intent(appCtx, MainActivity::class.java)).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            }
             val browserPending = PendingIntent.getActivity(
                 appCtx,
                 9102,

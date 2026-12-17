@@ -117,6 +117,10 @@ fun FocusSafetyHubScreen(
     onNavigateBack: () -> Unit
 ) {
     val context = LocalContext.current
+    val sakeAuraInstalled by com.example.core.update.SakeAuraDownloader.isInstalled.collectAsState()
+    LaunchedEffect(Unit) {
+        com.example.core.update.SakeAuraDownloader.refreshInstallStatus(context)
+    }
 
     val studyModeEnabled by preferences.studyModeEnabled.collectAsState()
     val studySessionEndMillis by preferences.studySessionEndMillis.collectAsState()
@@ -214,14 +218,18 @@ fun FocusSafetyHubScreen(
                             Spacer(modifier = Modifier.width(12.dp))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "Launch SakeAura Browser",
+                                    text = if (sakeAuraInstalled) "Launch SakeAura Browser" else "Download SakeAura Browser",
                                     color = AegisTextPrimary,
                                     fontSize = 15.sp,
                                     fontWeight = FontWeight.Bold,
                                     fontFamily = ClassicalDisplayFont
                                 )
                                 Text(
-                                    text = "Fast Chrome-style SakeAura with Safe DNS & strict guard",
+                                    text = if (sakeAuraInstalled) {
+                                        "Standalone GeckoView safe browser with synced rules"
+                                    } else {
+                                        "Get standalone SakeAura from Ahsantcr/sakeAura"
+                                    },
                                     color = AegisTextSecondary,
                                     fontSize = 11.5.sp,
                                     fontFamily = ClassicalBodyFont

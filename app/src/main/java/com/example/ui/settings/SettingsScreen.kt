@@ -107,6 +107,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -385,17 +386,28 @@ private fun UnlockedEditsContent(
 
     val masterKeyGate = rememberMasterKeyGate(preferences)
 
+    var expandedAiGroup by rememberSaveable { mutableStateOf(true) }
+    var expandedProtectionGroup by rememberSaveable { mutableStateOf(true) }
+    var expandedScheduleAppsGroup by rememberSaveable { mutableStateOf(true) }
+    var expandedSecurityGroup by rememberSaveable { mutableStateOf(true) }
+    var expandedSystemGroup by rememberSaveable { mutableStateOf(true) }
+
     LazyColumn(
         modifier = modifier,
         contentPadding = PaddingValues(top = 10.dp, bottom = 28.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         if (hasPin) {
             item(key = "edits_unlocked_banner") {
                 CyberCard(
                     borderColor = AegisEmeraldBorder,
                     tone = CyberCardTone.SKY,
-                    modifier = Modifier.testTag("edits_unlocked_banner")
+                    contentPadding = 14.dp,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .widthIn(max = 600.dp)
+                        .testTag("edits_unlocked_banner")
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -489,8 +501,19 @@ private fun UnlockedEditsContent(
         }
         // 1. AI Classification
         item(key = "edits_header_ai") {
-            LuxurySectionHeader(title = "AI Classification", accentColor = AegisPurple)
+            SettingsExpandableGroupHeader(
+                title = "AI Classification",
+                badgeText = if (telemetry.isModelLoaded) sensitivity.displayName else "Setup",
+                accentColor = AegisPurple,
+                expanded = expandedAiGroup,
+                onToggle = {
+                    AegisSoundEffects.playTap(context)
+                    expandedAiGroup = !expandedAiGroup
+                },
+                testTag = "edits_group_ai_header"
+            )
         }
+        if (expandedAiGroup) {
         item(key = "edits_ai_model") {
             EditsActionCard(
                 title = "AI Model",
@@ -596,11 +619,23 @@ private fun UnlockedEditsContent(
                         compactPillMode = true
                     )
                 }
+        }
 
                 // 2. Protection Controls
-                item {
-                    LuxurySectionHeader(title = "Protection", accentColor = AegisPrimaryCyan)
+                item(key = "edits_header_protection") {
+                    SettingsExpandableGroupHeader(
+                        title = "Protection",
+                        badgeText = powerMode.displayName,
+                        accentColor = AegisPrimaryCyan,
+                        expanded = expandedProtectionGroup,
+                        onToggle = {
+                            AegisSoundEffects.playTap(context)
+                            expandedProtectionGroup = !expandedProtectionGroup
+                        },
+                        testTag = "edits_group_protection_header"
+                    )
                 }
+        if (expandedProtectionGroup) {
                 item {
                     SafeDnsAndBlocklistSection(
                         preferences = preferences,
@@ -793,11 +828,23 @@ private fun UnlockedEditsContent(
                         )
                     }
                 }
+        }
 
                 // 3. Schedules & Apps
-                item {
-                    LuxurySectionHeader(title = "Schedules & Apps", accentColor = AegisEmeraldTeal)
+                item(key = "edits_header_schedules") {
+                    SettingsExpandableGroupHeader(
+                        title = "Schedules & Apps",
+                        badgeText = "$dailyReelsTotalCount/$scrollLimitCount Reels",
+                        accentColor = AegisEmeraldTeal,
+                        expanded = expandedScheduleAppsGroup,
+                        onToggle = {
+                            AegisSoundEffects.playTap(context)
+                            expandedScheduleAppsGroup = !expandedScheduleAppsGroup
+                        },
+                        testTag = "edits_group_schedules_header"
+                    )
                 }
+        if (expandedScheduleAppsGroup) {
                 item {
                     ScheduledProtectionSection(
                         preferences = preferences,
@@ -837,11 +884,23 @@ private fun UnlockedEditsContent(
                         onClick = onNavigateToUsageScrollGuard
                     )
                 }
+        }
 
                 // 4. Security & Recovery
-                item {
-                    LuxurySectionHeader(title = "Security & Recovery", accentColor = AegisChampagneGold)
+                item(key = "edits_header_security") {
+                    SettingsExpandableGroupHeader(
+                        title = "Security & Recovery",
+                        badgeText = if (hasPin) "PIN Set" else "No PIN",
+                        accentColor = AegisChampagneGold,
+                        expanded = expandedSecurityGroup,
+                        onToggle = {
+                            AegisSoundEffects.playTap(context)
+                            expandedSecurityGroup = !expandedSecurityGroup
+                        },
+                        testTag = "edits_group_security_header"
+                    )
                 }
+        if (expandedSecurityGroup) {
                 item {
                     EditsActionCard(
                         title = if (hasPin) "Guardian PIN" else "Set PIN",
@@ -1031,11 +1090,23 @@ private fun UnlockedEditsContent(
                         compactPillMode = true
                     )
                 }
+        }
 
                 // 5. System & Developer Options (7-tap)
-                item {
-                    LuxurySectionHeader(title = "System", accentColor = AegisIndigo)
+                item(key = "edits_header_system") {
+                    SettingsExpandableGroupHeader(
+                        title = "System",
+                        badgeText = "Alerts & Lab",
+                        accentColor = AegisIndigo,
+                        expanded = expandedSystemGroup,
+                        onToggle = {
+                            AegisSoundEffects.playTap(context)
+                            expandedSystemGroup = !expandedSystemGroup
+                        },
+                        testTag = "edits_group_system_header"
+                    )
                 }
+        if (expandedSystemGroup) {
                 item {
                     NotificationsControlCard(
                         preferences = preferences,
@@ -1056,11 +1127,16 @@ private fun UnlockedEditsContent(
                     )
                 }
                 item {
-                    AppVersionSecretCard(preferences = preferences)
+                    Box(modifier = Modifier.fillMaxWidth().widthIn(max = 600.dp)) {
+                        AppVersionSecretCard(preferences = preferences)
+                    }
                 }
                 item {
-                    AdvancedPrecisionLabSection(preferences = preferences)
+                    Box(modifier = Modifier.fillMaxWidth().widthIn(max = 600.dp)) {
+                        AdvancedPrecisionLabSection(preferences = preferences)
+                    }
                 }
+        }
             }
 
             if (showModelDialog) {
@@ -1235,7 +1311,9 @@ private fun UnlockedEditsContent(
                         Button(
                             onClick = saveNewPin,
                             colors = ButtonDefaults.buttonColors(containerColor = AegisPurple, contentColor = AegisOnPrimaryWhite),
-                            modifier = Modifier.testTag("change_pin_save_button")
+                            modifier = Modifier
+                                .heightIn(min = 48.dp)
+                                .testTag("change_pin_save_button")
                         ) {
                             Text(text = "SAVE PIN", fontWeight = FontWeight.Bold)
                         }
@@ -1246,7 +1324,8 @@ private fun UnlockedEditsContent(
                             colors = ButtonDefaults.outlinedButtonColors(
                                 containerColor = AegisChampagneSoft,
                                 contentColor = AegisTextPrimary
-                            )
+                            ),
+                            modifier = Modifier.heightIn(min = 48.dp)
                         ) {
                             Text(text = "CANCEL", fontWeight = FontWeight.SemiBold)
                         }
@@ -1333,7 +1412,7 @@ private fun EditsPasswordLockGate(
         Surface(
             modifier = Modifier
                 .fillMaxWidth()
-                .widthIn(max = 436.dp)
+                .widthIn(max = 440.dp)
                 .padding(vertical = 8.dp)
                 .offset { IntOffset(shakeOffsetX.value.roundToInt(), 0) }
                 .shadow(
@@ -1643,7 +1722,8 @@ private fun EditsPasswordLockGate(
                             },
                             trailingIcon = {
                                 IconButton(
-                                    onClick = { showPinCharacters = !showPinCharacters }
+                                    onClick = { showPinCharacters = !showPinCharacters },
+                                    modifier = Modifier.size(48.dp)
                                 ) {
                                     Icon(
                                         imageVector = if (showPinCharacters) {
@@ -1823,12 +1903,14 @@ internal fun EditsActionCard(
     CyberCard(
         borderColor = borderColor,
         tone = tone,
+        contentPadding = 14.dp,
         onClick = {
             AegisSoundEffects.playTap(context)
             onClick()
         },
         modifier = modifier
             .fillMaxWidth()
+            .widthIn(max = 600.dp)
             .then(if (testTag.isNotBlank()) Modifier.testTag(testTag) else Modifier)
     ) {
         Row(
@@ -1943,12 +2025,14 @@ internal fun ToggleEditsActionCard(
     CyberCard(
         borderColor = if (checked) accentColor.copy(alpha = 0.55f) else borderColor,
         tone = tone,
+        contentPadding = 14.dp,
         onClick = {
             AegisSoundEffects.playTap(context)
             onOpenEdits()
         },
         modifier = modifier
             .fillMaxWidth()
+            .widthIn(max = 600.dp)
             .then(if (cardTestTag.isNotBlank()) Modifier.testTag(cardTestTag) else Modifier)
     ) {
         Row(
@@ -2175,7 +2259,8 @@ internal fun EditsPopupDialog(
                     containerColor = accentColor,
                     contentColor = AegisOnPrimaryWhite
                 ),
-                shape = RoundedCornerShape(12.dp)
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.heightIn(min = 48.dp)
             ) {
                 Text("DONE", fontWeight = FontWeight.Bold, fontSize = 11.5.sp)
             }
@@ -2239,7 +2324,10 @@ internal fun CollapsibleEditsCard(
     CyberCard(
         borderColor = if (expanded) accentColor.copy(alpha = 0.6f) else borderColor,
         tone = tone,
-        modifier = Modifier.testTag(testTag)
+        contentPadding = 14.dp,
+        modifier = Modifier
+            .widthIn(max = 600.dp)
+            .testTag(testTag)
     ) {
         Row(
             modifier = Modifier
@@ -2470,7 +2558,10 @@ internal fun ToggleRevealEditsCard(
     CyberCard(
         borderColor = if (checked || expanded) accentColor.copy(alpha = 0.6f) else borderColor,
         tone = tone,
-        modifier = Modifier.testTag(cardTestTag)
+        contentPadding = 14.dp,
+        modifier = Modifier
+            .widthIn(max = 600.dp)
+            .testTag(cardTestTag)
     ) {
         Row(
             modifier = Modifier
@@ -3091,7 +3182,10 @@ internal fun TouchSoundsCard(
     CyberCard(
         borderColor = AegisLavenderBorder,
         tone = CyberCardTone.SKY,
-        modifier = Modifier.testTag("touch_sounds_card")
+        contentPadding = 14.dp,
+        modifier = Modifier
+            .widthIn(max = 600.dp)
+            .testTag("touch_sounds_card")
     ) {
         Row(
             modifier = Modifier
@@ -3342,7 +3436,10 @@ fun WhitelistedAppsSection(
         CyberCard(
             borderColor = AegisLavenderBorder,
             tone = CyberCardTone.SKY,
-            modifier = Modifier.testTag("whitelisted_apps_card")
+            contentPadding = 14.dp,
+            modifier = Modifier
+                .widthIn(max = 600.dp)
+                .testTag("whitelisted_apps_card")
         ) {
             Row(
                 modifier = Modifier
@@ -3493,7 +3590,7 @@ fun WhitelistedAppsSection(
                                 preferences.removeWhitelistedPackage(pkg)
                                 Toast.makeText(context, "Removed $resolvedLabel", Toast.LENGTH_SHORT).show()
                             },
-                            modifier = Modifier.size(36.dp)
+                            modifier = Modifier.size(48.dp)
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Close,
@@ -3680,7 +3777,8 @@ fun WhitelistedAppsSection(
             confirmButton = {
                 Button(
                     onClick = { showAppsPicker = false },
-                    colors = ButtonDefaults.buttonColors(containerColor = AegisPrimaryCyan, contentColor = AegisOnPrimaryWhite)
+                    colors = ButtonDefaults.buttonColors(containerColor = AegisPrimaryCyan, contentColor = AegisOnPrimaryWhite),
+                    modifier = Modifier.heightIn(min = 48.dp)
                 ) {
                     Text("DONE", fontWeight = FontWeight.Bold)
                 }
@@ -3861,7 +3959,10 @@ private fun QuickProtectionProfilesCard(
     CyberCard(
         borderColor = AegisLavenderBorder,
         tone = CyberCardTone.LAVENDER,
-        modifier = Modifier.testTag("edits_quick_profiles_card")
+        contentPadding = 14.dp,
+        modifier = Modifier
+            .widthIn(max = 600.dp)
+            .testTag("edits_quick_profiles_card")
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -4004,7 +4105,10 @@ private fun ProfileAutoSwitcherCard(
     CyberCard(
         borderColor = AegisCardBorder,
         tone = CyberCardTone.SKY,
-        modifier = Modifier.testTag("edits_profile_auto_switch_card")
+        contentPadding = 14.dp,
+        modifier = Modifier
+            .widthIn(max = 600.dp)
+            .testTag("edits_profile_auto_switch_card")
     ) {
         Column(
             modifier = Modifier.fillMaxWidth(),
@@ -4115,20 +4219,22 @@ private fun ProfileAutoSwitcherCard(
                             border = BorderStroke(1.dp, if (selected) AegisPrimaryCyan else AegisCardBorder),
                             modifier = Modifier
                                 .weight(1f)
+                                .heightIn(min = 48.dp)
                                 .clickable {
                                     preferences.setScheduledTargetProfile(prof)
                                     ProfileAutoScheduler.evaluateAndApply(preferences, forceApply = true)
                                 }
                                 .testTag("auto_target_${prof.id}")
                         ) {
-                            Text(
-                                text = prof.badge,
-                                color = if (selected) AegisOnPrimaryWhite else AegisTextSecondary,
-                                fontSize = 10.sp,
-                                fontWeight = FontWeight.Bold,
-                                textAlign = TextAlign.Center,
-                                modifier = Modifier.padding(vertical = 8.dp, horizontal = 4.dp)
-                            )
+                            Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(vertical = 8.dp, horizontal = 4.dp)) {
+                                Text(
+                                    text = prof.badge,
+                                    color = if (selected) AegisOnPrimaryWhite else AegisTextSecondary,
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    textAlign = TextAlign.Center
+                                )
+                            }
                         }
                     }
                 }
@@ -4147,7 +4253,10 @@ private fun QuickTileModeCard(
     CyberCard(
         borderColor = AegisLavenderBorder,
         tone = CyberCardTone.LAVENDER,
-        modifier = Modifier.testTag("edits_quick_tile_mode_selector")
+        contentPadding = 14.dp,
+        modifier = Modifier
+            .widthIn(max = 600.dp)
+            .testTag("edits_quick_tile_mode_selector")
     ) {
         Column(
             modifier = Modifier.fillMaxWidth(),
@@ -4230,7 +4339,10 @@ private fun AppLockerSection(
     CyberCard(
         borderColor = AegisEmeraldBorder,
         tone = CyberCardTone.EMERALD,
-        modifier = Modifier.testTag("edits_app_locker_card")
+        contentPadding = 14.dp,
+        modifier = Modifier
+            .widthIn(max = 600.dp)
+            .testTag("edits_app_locker_card")
     ) {
         Column(
             modifier = Modifier.fillMaxWidth(),
@@ -4323,7 +4435,7 @@ private fun AppLockerSection(
                             border = BorderStroke(1.dp, if (selected) AegisEmeraldTeal else AegisCardBorder),
                             modifier = Modifier
                                 .weight(1f)
-                                .heightIn(min = 40.dp)
+                                .heightIn(min = 48.dp)
                                 .clickable {
                                     AegisSoundEffects.playTap(context)
                                     preferences.setAppLockerRelockMinutes(mins)
@@ -4473,12 +4585,101 @@ private fun AppLockerSection(
                 Button(
                     onClick = { showAppPicker = false },
                     colors = ButtonDefaults.buttonColors(containerColor = AegisEmeraldTeal, contentColor = AegisOnPrimaryWhite),
-                    modifier = Modifier.testTag("app_locker_picker_done_button")
+                    modifier = Modifier
+                        .heightIn(min = 48.dp)
+                        .testTag("app_locker_picker_done_button")
                 ) {
                     Text("Done")
                 }
             }
         )
+    }
+}
+
+@Composable
+private fun SettingsExpandableGroupHeader(
+    title: String,
+    badgeText: String,
+    accentColor: Color,
+    expanded: Boolean,
+    onToggle: () -> Unit,
+    testTag: String
+) {
+    val chevronRotation by animateFloatAsState(
+        targetValue = if (expanded) 0f else -90f,
+        animationSpec = tween(durationMillis = 160),
+        label = "SettingsGroupChevron"
+    )
+    Surface(
+        onClick = onToggle,
+        shape = RoundedCornerShape(14.dp),
+        color = AegisCardBackground.copy(alpha = 0.86f),
+        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.30f)),
+        modifier = Modifier
+            .fillMaxWidth()
+            .widthIn(max = 600.dp)
+            .padding(top = 4.dp)
+            .heightIn(min = 48.dp)
+            .testTag(testTag)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.weight(1f).padding(end = 8.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .width(4.dp)
+                        .height(16.dp)
+                        .clip(RoundedCornerShape(50))
+                        .background(accentColor)
+                )
+                Spacer(modifier = Modifier.width(10.dp))
+                Text(
+                    text = title.uppercase(),
+                    color = accentColor,
+                    fontSize = 11.5.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    letterSpacing = 1.1.sp,
+                    fontFamily = ClassicalBodyFont,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = accentColor.copy(alpha = 0.12f)
+                ) {
+                    Text(
+                        text = badgeText,
+                        color = accentColor,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold,
+                        fontFamily = ClassicalBodyFont,
+                        maxLines = 1,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                    )
+                }
+                Icon(
+                    imageVector = Icons.Default.ExpandMore,
+                    contentDescription = if (expanded) "Collapse $title" else "Expand $title",
+                    tint = accentColor,
+                    modifier = Modifier
+                        .size(18.dp)
+                        .rotate(chevronRotation)
+                )
+            }
+        }
     }
 }
 

@@ -35,6 +35,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -404,13 +405,15 @@ fun ParentsScreen(
                     .fillMaxSize()
                     .padding(innerPadding)
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 12.dp, vertical = 4.dp),
+                    .padding(horizontal = 14.dp, vertical = 4.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(5.dp)
             ) {
                 // ─── 1. Compact Top Bento Row: Guardian Account (Left) + QR Recovery Scanner (Right) ───
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .widthIn(max = 600.dp)
                         .height(IntrinsicSize.Max),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
@@ -595,7 +598,11 @@ fun ParentsScreen(
                 // Inline concise recovery status when triggered
                 when (val outcome = recoveryScanOutcome) {
                     is RecoveryScanResult.Success -> {
-                        CompactBentoCard(tone = CyberCardTone.GOLD, borderColor = AegisSuccessGreen.copy(alpha = 0.6f)) {
+                        CompactBentoCard(
+                            tone = CyberCardTone.GOLD,
+                            borderColor = AegisSuccessGreen.copy(alpha = 0.6f),
+                            modifier = Modifier.widthIn(max = 600.dp)
+                        ) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -631,7 +638,7 @@ fun ParentsScreen(
                                     },
                                     shape = RoundedCornerShape(10.dp),
                                     modifier = Modifier
-                                        .height(44.dp)
+                                        .height(48.dp)
                                         .testTag("copy_recovery_code_button")
                                 ) {
                                     Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(14.dp))
@@ -678,7 +685,9 @@ fun ParentsScreen(
                 CompactBentoCard(
                     tone = CyberCardTone.LAVENDER,
                     borderColor = AegisLavenderBorder,
-                    modifier = Modifier.testTag("parents_role_selector_card")
+                    modifier = Modifier
+                        .widthIn(max = 600.dp)
+                        .testTag("parents_role_selector_card")
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -738,7 +747,9 @@ fun ParentsScreen(
                     CompactBentoCard(
                         tone = CyberCardTone.GOLD,
                         borderColor = AegisGoldBorder,
-                        modifier = Modifier.testTag("child_pairing_qr_card")
+                        modifier = Modifier
+                            .widthIn(max = 600.dp)
+                            .testTag("child_pairing_qr_card")
                     ) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -759,14 +770,14 @@ fun ParentsScreen(
                                 Text(
                                     text = activeCode,
                                     color = AegisPrimaryCyan,
-                                    fontSize = 21.sp,
+                                    fontSize = 19.sp,
                                     fontWeight = FontWeight.ExtraBold,
-                                    letterSpacing = 3.sp,
+                                    letterSpacing = 2.5.sp,
                                     fontFamily = ClassicalDisplayFont,
                                     maxLines = 1,
                                     modifier = Modifier.testTag("child_pairing_code_text")
                                 )
-                                Spacer(modifier = Modifier.height(3.dp))
+                                Spacer(modifier = Modifier.height(2.dp))
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.spacedBy(4.dp)
@@ -890,7 +901,9 @@ fun ParentsScreen(
                     CompactBentoCard(
                         tone = if (uninstallBlocked) CyberCardTone.LAVENDER else CyberCardTone.SKY,
                         borderColor = if (uninstallBlocked) AegisDangerRed.copy(alpha = 0.45f) else AegisCardBorder,
-                        modifier = Modifier.testTag("child_connection_status_card")
+                        modifier = Modifier
+                            .widthIn(max = 600.dp)
+                            .testTag("child_connection_status_card")
                     ) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -915,7 +928,7 @@ fun ParentsScreen(
                             )
                         }
 
-                        Spacer(modifier = Modifier.height(4.dp))
+                        Spacer(modifier = Modifier.height(2.dp))
 
                         Row(
                             modifier = Modifier
@@ -963,12 +976,12 @@ fun ParentsScreen(
                                     },
                                     colors = ButtonDefaults.buttonColors(containerColor = AegisDangerRed),
                                     shape = RoundedCornerShape(8.dp),
-                                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
+                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
                                     modifier = Modifier
-                                        .height(34.dp)
+                                        .height(48.dp)
                                         .testTag("child_parent_authorized_uninstall_button")
                                 ) {
-                                    Text("UNINSTALL", fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                                    Text("UNINSTALL", fontSize = 10.sp, fontWeight = FontWeight.Bold)
                                 }
                             }
                         }
@@ -1027,7 +1040,8 @@ fun ParentsScreen(
                                         AegisSoundEffects.playTap(context)
                                         showEnlargedChildQr = false
                                     },
-                                    colors = ButtonDefaults.buttonColors(containerColor = AegisPrimaryCyan, contentColor = AegisOnPrimaryWhite)
+                                    colors = ButtonDefaults.buttonColors(containerColor = AegisPrimaryCyan, contentColor = AegisOnPrimaryWhite),
+                                    modifier = Modifier.heightIn(min = 48.dp)
                                 ) {
                                     Text("DONE", fontWeight = FontWeight.Bold)
                                 }
@@ -1039,7 +1053,9 @@ fun ParentsScreen(
                     CompactBentoCard(
                         tone = CyberCardTone.SKY,
                         borderColor = AegisCardBorder,
-                        modifier = Modifier.testTag("parent_pair_child_card")
+                        modifier = Modifier
+                            .widthIn(max = 600.dp)
+                            .testTag("parent_pair_child_card")
                     ) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -1146,7 +1162,9 @@ fun ParentsScreen(
                         CompactBentoCard(
                             tone = CyberCardTone.GOLD,
                             borderColor = AegisGoldBorder,
-                            modifier = Modifier.testTag("parent_children_list_card")
+                            modifier = Modifier
+                                .widthIn(max = 600.dp)
+                                .testTag("parent_children_list_card")
                         ) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
@@ -1185,7 +1203,7 @@ fun ParentsScreen(
                                                 selectedLabelColor = AegisOnPrimaryWhite,
                                                 selectedLeadingIconColor = AegisOnPrimaryWhite
                                             ),
-                                            modifier = Modifier.height(36.dp)
+                                            modifier = Modifier.heightIn(min = 48.dp)
                                         )
                                     }
                                 }
@@ -1206,7 +1224,9 @@ fun ParentsScreen(
 
                         // Compact 2x2 Control Grid -> opens full Popup Dialogs
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .widthIn(max = 600.dp),
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             ParentBentoActionTile(
@@ -1240,7 +1260,9 @@ fun ParentsScreen(
                         }
 
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .widthIn(max = 600.dp),
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             ParentBentoActionTile(
@@ -1468,7 +1490,7 @@ private fun CompactBentoCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 10.dp, vertical = 5.dp),
+                .padding(horizontal = 12.dp, vertical = 5.dp),
             content = content
         )
     }
@@ -1496,7 +1518,7 @@ private fun ParentBentoActionTile(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = 42.dp),
+                .heightIn(min = 48.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
@@ -1569,7 +1591,8 @@ private fun ParentPopupDialog(
                     AegisSoundEffects.playTap(context)
                     onDismiss()
                 },
-                colors = ButtonDefaults.buttonColors(containerColor = AegisPrimaryCyan, contentColor = AegisOnPrimaryWhite)
+                colors = ButtonDefaults.buttonColors(containerColor = AegisPrimaryCyan, contentColor = AegisOnPrimaryWhite),
+                modifier = Modifier.heightIn(min = 48.dp)
             ) {
                 Text("CLOSE", fontWeight = FontWeight.Bold)
             }
@@ -1601,7 +1624,7 @@ private fun RoleConnectionOptionTile(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 8.dp, vertical = 6.dp),
+                .padding(horizontal = 8.dp, vertical = 2.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center
         ) {
@@ -2447,13 +2470,17 @@ private fun ParentRemoteSettingsContent(
                         appBudgetsMap = appBudgetsMap.toMutableMap().apply { put(target, pickedMinutes) }
                         showBudgetAppPicker = false
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = AegisEmeraldTeal, contentColor = AegisOnPrimaryWhite)
+                    colors = ButtonDefaults.buttonColors(containerColor = AegisEmeraldTeal, contentColor = AegisOnPrimaryWhite),
+                    modifier = Modifier.heightIn(min = 48.dp)
                 ) {
                     Text("ADD LIMIT", fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
-                OutlinedButton(onClick = { showBudgetAppPicker = false }) {
+                OutlinedButton(
+                    onClick = { showBudgetAppPicker = false },
+                    modifier = Modifier.heightIn(min = 48.dp)
+                ) {
                     Text("CANCEL")
                 }
             }
@@ -2577,7 +2604,8 @@ private fun ParentRemoteSettingsContent(
             confirmButton = {
                 Button(
                     onClick = { showStudyAppsPicker = false },
-                    colors = ButtonDefaults.buttonColors(containerColor = AegisPurple, contentColor = AegisOnPrimaryWhite)
+                    colors = ButtonDefaults.buttonColors(containerColor = AegisPurple, contentColor = AegisOnPrimaryWhite),
+                    modifier = Modifier.heightIn(min = 48.dp)
                 ) {
                     Text("DONE", fontWeight = FontWeight.Bold)
                 }

@@ -84,6 +84,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import com.example.ui.theme.AegisDangerRed
 import com.example.ui.theme.AegisWarningAmber
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -92,6 +93,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -120,6 +124,8 @@ import com.example.core.audio.AegisSoundEffects
 import com.example.core.models.SensitivityLevel
 import com.example.core.permissions.PermissionHelper
 import com.example.core.update.ApkDownloadState
+import com.example.core.update.SakeAuraDownloadState
+import com.example.core.update.SakeAuraDownloader
 import com.example.core.update.UpdateChecker
 import com.example.data.preferences.AegisPreferences
 import com.example.data.repository.ProtectionRepository
@@ -210,7 +216,21 @@ fun DashboardScreen(
     val pauseWhenScreenOff by preferences.pauseWhenScreenOff.collectAsState()
     val skipDuplicateFrames by preferences.skipDuplicateFrames.collectAsState()
     val isMasterPowerOn by preferences.masterPowerEnabled.collectAsState()
-    val fullBrowserInstalled by preferences.fullBrowserEngineInstalled.collectAsState()
+    val sakeAuraInstalled by SakeAuraDownloader.isInstalled.collectAsState()
+    val sakeAuraInstalledVersion by SakeAuraDownloader.installedVersion.collectAsState()
+    val sakeAuraDownloadState by SakeAuraDownloader.downloadState.collectAsState()
+
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner, context) {
+        SakeAuraDownloader.refreshInstallStatus(context)
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                SakeAuraDownloader.refreshInstallStatus(context)
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
 
     val isPiqoraxInstalled = remember(context) {
         runCatching {
@@ -481,7 +501,8 @@ fun DashboardScreen(
                             showMissingPinDialog = false
                         }
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = AegisPrimaryCyan)
+                    colors = ButtonDefaults.buttonColors(containerColor = AegisPrimaryCyan),
+                    modifier = Modifier.heightIn(min = 48.dp)
                 ) {
                     Text("SAVE MASTER KEY", fontWeight = FontWeight.Bold)
                 }
@@ -507,9 +528,9 @@ fun DashboardScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(innerPadding)
-                    .padding(horizontal = 20.dp),
-                contentPadding = PaddingValues(top = 18.dp, bottom = 32.dp),
-                verticalArrangement = Arrangement.spacedBy(20.dp, Alignment.Top),
+                    .padding(horizontal = 16.dp),
+                contentPadding = PaddingValues(top = 12.dp, bottom = 28.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp, Alignment.Top),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 // 0. Update Banner
@@ -528,8 +549,9 @@ fun DashboardScreen(
                             CyberCard(
                                 borderColor = if (isReadyPreloaded) AegisLavenderBorder else AegisGoldBorder,
                                 tone = if (isReadyPreloaded) CyberCardTone.LAVENDER else CyberCardTone.GOLD,
+                                contentPadding = 14.dp,
                                 modifier = Modifier
-                                    .widthIn(max = 580.dp)
+                                    .widthIn(max = 560.dp)
                                     .testTag("home_update_banner")
                             ) {
                                 Row(
@@ -783,8 +805,9 @@ fun DashboardScreen(
                         CyberCard(
                             borderColor = AegisGoldBorder,
                             tone = CyberCardTone.GOLD,
+                            contentPadding = 14.dp,
                             modifier = Modifier
-                                .widthIn(max = 580.dp)
+                                .widthIn(max = 560.dp)
                                 .testTag("home_master_power_off_banner")
                         ) {
                             Row(
@@ -873,7 +896,7 @@ fun DashboardScreen(
                     Surface(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .widthIn(max = 540.dp)
+                            .widthIn(max = 560.dp)
                             .graphicsLayer {
                                 scaleX = cardPulseScale.value
                                 scaleY = cardPulseScale.value
@@ -915,7 +938,7 @@ fun DashboardScreen(
                                         )
                                     )
                                 )
-                                .padding(horizontal = 24.dp, vertical = 24.dp),
+                                .padding(horizontal = 20.dp, vertical = 18.dp),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             // Top Status & Sensitivity Row
@@ -981,7 +1004,7 @@ fun DashboardScreen(
                                 )
                             }
 
-                            Spacer(modifier = Modifier.height(14.dp))
+                            Spacer(modifier = Modifier.height(10.dp))
 
                             // Pure VIP Orbital Shield Stage with continuous fluid ripples & 3D orbiting spheres
                             Box(
@@ -1189,7 +1212,7 @@ fun DashboardScreen(
                                 }
                             }
 
-                            Spacer(modifier = Modifier.height(22.dp))
+                            Spacer(modifier = Modifier.height(16.dp))
 
                             // ─── PURE ANIMATED VIP CAPSULE ACTION BUTTON (No Switch UI) ───
                             val capsuleShape = RoundedCornerShape(50)
@@ -1328,105 +1351,203 @@ fun DashboardScreen(
                     }
                 }
 
-                // 1aa. VIP Safe Browser Card on Home (Clean, uncrowded launch row)
+                // 1aa. Standalone SakeAura Downloader / Launcher Card on Home
                 item(key = "home_safe_browser") {
+                    val isBusy = sakeAuraDownloadState is SakeAuraDownloadState.Checking ||
+                        sakeAuraDownloadState is SakeAuraDownloadState.Downloading ||
+                        sakeAuraDownloadState is SakeAuraDownloadState.Verifying
+                    val isReadyInstall = sakeAuraDownloadState is SakeAuraDownloadState.ReadyToInstall
+                    val failedMsg = (sakeAuraDownloadState as? SakeAuraDownloadState.Failed)?.message
+
+                    val badgeLabel = when {
+                        sakeAuraInstalled -> "INSTALLED"
+                        isReadyInstall -> "READY"
+                        isBusy -> "FETCHING"
+                        else -> "STANDALONE"
+                    }
+                    val subtitleLabel = if (sakeAuraInstalled) {
+                        val verSuffix = sakeAuraInstalledVersion?.takeIf { it.isNotBlank() }?.let { "v$it" } ?: "Ready"
+                        "GeckoView safe browser • $verSuffix"
+                    } else {
+                        when (val st = sakeAuraDownloadState) {
+                            SakeAuraDownloadState.Checking -> "Checking Ahsantcr/sakeAura releases…"
+                            is SakeAuraDownloadState.Downloading -> {
+                                if (st.totalBytes > 0L) {
+                                    "Downloading ${SakeAuraDownloader.formatBytesMb(st.bytesDownloaded)} / ${SakeAuraDownloader.formatBytesMb(st.totalBytes)}"
+                                } else {
+                                    "Downloading ${SakeAuraDownloader.formatBytesMb(st.bytesDownloaded)}…"
+                                }
+                            }
+                            SakeAuraDownloadState.Verifying -> "Verifying SakeAura APK…"
+                            is SakeAuraDownloadState.ReadyToInstall -> {
+                                if (st.needsInstallPermission) "Allow unknown app install to continue"
+                                else "Downloaded • Tap Install to set up"
+                            }
+                            SakeAuraDownloadState.Installing -> "Opening Android installer…"
+                            is SakeAuraDownloadState.Failed -> st.message
+                            SakeAuraDownloadState.Idle -> "Download standalone browser (Ahsantcr/sakeAura)"
+                        }
+                    }
+
                     CyberCard(
-                        borderColor = AegisLavenderBorder,
+                        borderColor = if (sakeAuraInstalled) AegisPurple else AegisLavenderBorder,
                         tone = CyberCardTone.SKY,
+                        contentPadding = 14.dp,
                         onClick = {
                             AegisSoundEffects.playTap(context)
                             onNavigateToSafeBrowser()
                         },
                         modifier = Modifier
-                            .widthIn(max = 540.dp)
+                            .widthIn(max = 560.dp)
                             .testTag("home_safe_browser_card")
                     ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
+                        Column(modifier = Modifier.fillMaxWidth()) {
                             Row(
+                                modifier = Modifier.fillMaxWidth(),
                                 verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .padding(end = 12.dp)
+                                horizontalArrangement = Arrangement.SpaceBetween
                             ) {
-                                SafeBrowserBrandIcon(
-                                    size = 44.dp,
-                                    isProUnlocked = fullBrowserInstalled
-                                )
-                                Spacer(modifier = Modifier.width(12.dp))
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                    ) {
-                                        Text(
-                                            text = "SakeAura",
-                                            color = AegisTextPrimary,
-                                            fontSize = 15.5.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            fontFamily = ClassicalDisplayFont,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-                                        Box(
-                                            modifier = Modifier
-                                                .clip(RoundedCornerShape(50))
-                                                .background(
-                                                    if (fullBrowserInstalled) AegisPurple.copy(alpha = 0.14f)
-                                                    else AegisPrimaryCyan.copy(alpha = 0.14f)
-                                                )
-                                                .padding(horizontal = 7.dp, vertical = 2.dp)
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .padding(end = 12.dp)
+                                ) {
+                                    SafeBrowserBrandIcon(
+                                        size = 44.dp,
+                                        isProUnlocked = sakeAuraInstalled
+                                    )
+                                    Spacer(modifier = Modifier.width(12.dp))
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(6.dp)
                                         ) {
                                             Text(
-                                                text = if (fullBrowserInstalled) "PRO" else "STRICT",
-                                                color = if (fullBrowserInstalled) AegisPurple else AegisPrimaryCyan,
-                                                fontSize = 9.5.sp,
+                                                text = "SakeAura",
+                                                color = AegisTextPrimary,
+                                                fontSize = 15.5.sp,
                                                 fontWeight = FontWeight.Bold,
+                                                fontFamily = ClassicalDisplayFont,
                                                 maxLines = 1,
-                                                softWrap = false
+                                                overflow = TextOverflow.Ellipsis
                                             )
+                                            Box(
+                                                modifier = Modifier
+                                                    .clip(RoundedCornerShape(50))
+                                                    .background(
+                                                        if (sakeAuraInstalled) AegisPurple.copy(alpha = 0.14f)
+                                                        else AegisPrimaryCyan.copy(alpha = 0.14f)
+                                                    )
+                                                    .padding(horizontal = 7.dp, vertical = 2.dp)
+                                            ) {
+                                                Text(
+                                                    text = badgeLabel,
+                                                    color = if (sakeAuraInstalled) AegisPurple else AegisPrimaryCyan,
+                                                    fontSize = 9.5.sp,
+                                                    fontWeight = FontWeight.Bold,
+                                                    maxLines = 1,
+                                                    softWrap = false
+                                                )
+                                            }
                                         }
+                                        Text(
+                                            text = subtitleLabel,
+                                            color = if (failedMsg != null && !sakeAuraInstalled) AegisDangerRed else AegisTextSecondary,
+                                            fontSize = 11.5.sp,
+                                            fontFamily = ClassicalBodyFont,
+                                            maxLines = 2,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
                                     }
-                                    Text(
-                                        text = if (fullBrowserInstalled) {
-                                            "SakeAura Chrome engine • Fast preload & tabs"
-                                        } else {
-                                            "SakeAura fast strict Chrome-style browser"
+                                }
+
+                                if (isBusy) {
+                                    OutlinedButton(
+                                        onClick = {
+                                            AegisSoundEffects.playTap(context)
+                                            SakeAuraDownloader.cancelDownload()
                                         },
-                                        color = AegisTextSecondary,
-                                        fontSize = 11.5.sp,
-                                        fontFamily = ClassicalBodyFont,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
+                                        shape = RoundedCornerShape(14.dp),
+                                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
+                                        modifier = Modifier
+                                            .height(48.dp)
+                                            .testTag("home_sakeaura_cancel_button")
+                                    ) {
+                                        Text(
+                                            text = "CANCEL",
+                                            fontSize = 11.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            maxLines = 1,
+                                            softWrap = false
+                                        )
+                                    }
+                                } else {
+                                    Button(
+                                        onClick = {
+                                            AegisSoundEffects.playTap(context)
+                                            onNavigateToSafeBrowser()
+                                        },
+                                        colors = ButtonDefaults.buttonColors(
+                                            containerColor = if (sakeAuraInstalled) AegisPurple else AegisPrimaryCyan,
+                                            contentColor = AegisOnPrimaryWhite
+                                        ),
+                                        shape = RoundedCornerShape(14.dp),
+                                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp),
+                                        modifier = Modifier
+                                            .height(48.dp)
+                                            .widthIn(min = 92.dp)
+                                            .testTag("home_safe_browser_open_button")
+                                    ) {
+                                        if (!sakeAuraInstalled && !isReadyInstall) {
+                                            Icon(
+                                                imageVector = Icons.Default.Download,
+                                                contentDescription = "Download SakeAura APK",
+                                                modifier = Modifier.size(16.dp)
+                                            )
+                                            Spacer(modifier = Modifier.width(5.dp))
+                                        }
+                                        Text(
+                                            text = when {
+                                                sakeAuraInstalled -> "OPEN"
+                                                isReadyInstall -> "INSTALL"
+                                                failedMsg != null -> "RETRY"
+                                                else -> "DOWNLOAD"
+                                            },
+                                            fontSize = 11.5.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            maxLines = 1,
+                                            softWrap = false
+                                        )
+                                    }
                                 }
                             }
-                            Button(
-                                onClick = {
-                                    AegisSoundEffects.playTap(context)
-                                    onNavigateToSafeBrowser()
-                                },
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = if (fullBrowserInstalled) AegisPurple else AegisPrimaryCyan,
-                                    contentColor = AegisOnPrimaryWhite
-                                ),
-                                shape = RoundedCornerShape(14.dp),
-                                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp),
-                                modifier = Modifier
-                                    .height(48.dp)
-                                    .widthIn(min = 84.dp)
-                                    .testTag("home_safe_browser_open_button")
-                            ) {
-                                Text(
-                                    text = "OPEN",
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    maxLines = 1,
-                                    softWrap = false
-                                )
+
+                            if (isBusy) {
+                                Spacer(modifier = Modifier.height(10.dp))
+                                val dlProgress = (sakeAuraDownloadState as? SakeAuraDownloadState.Downloading)?.progress
+                                if (dlProgress != null) {
+                                    LinearProgressIndicator(
+                                        progress = { dlProgress },
+                                        color = AegisPrimaryCyan,
+                                        trackColor = AegisPrimaryCyan.copy(alpha = 0.16f),
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .height(6.dp)
+                                            .clip(RoundedCornerShape(3.dp))
+                                            .testTag("home_sakeaura_progress_bar")
+                                    )
+                                } else {
+                                    LinearProgressIndicator(
+                                        color = AegisPrimaryCyan,
+                                        trackColor = AegisPrimaryCyan.copy(alpha = 0.16f),
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .height(6.dp)
+                                            .clip(RoundedCornerShape(3.dp))
+                                            .testTag("home_sakeaura_progress_bar")
+                                    )
+                                }
                             }
                         }
                     }
@@ -1437,8 +1558,9 @@ fun DashboardScreen(
                         CyberCard(
                             borderColor = AegisGoldBorder,
                             tone = CyberCardTone.HERO,
+                            contentPadding = 14.dp,
                             modifier = Modifier
-                                .widthIn(max = 540.dp)
+                                .widthIn(max = 560.dp)
                                 .testTag("home_piqorax_companion_card")
                         ) {
                             Row(
@@ -1523,7 +1645,7 @@ fun DashboardScreen(
                             preferences = preferences,
                             studySessionEndMillis = studySessionEndMillis,
                             studyDurationMinutes = studyDurationMinutes,
-                            modifier = Modifier.widthIn(max = 540.dp)
+                            modifier = Modifier.widthIn(max = 560.dp)
                         )
                     }
                 }
@@ -1533,8 +1655,9 @@ fun DashboardScreen(
                         CyberCard(
                             borderColor = AegisGoldBorder,
                             tone = CyberCardTone.GOLD,
+                            contentPadding = 14.dp,
                             modifier = Modifier
-                                .widthIn(max = 540.dp)
+                                .widthIn(max = 560.dp)
                                 .testTag("home_active_bedtime_banner")
                         ) {
                             Row(
@@ -1757,8 +1880,9 @@ fun DashboardScreen(
                         CyberCard(
                             borderColor = AegisEmeraldBorder,
                             tone = CyberCardTone.EMERALD,
+                            contentPadding = 14.dp,
                             modifier = Modifier
-                                .widthIn(max = 540.dp)
+                                .widthIn(max = 560.dp)
                                 .testTag("home_all_guards_active_banner")
                         ) {
                             Row(
@@ -1788,9 +1912,9 @@ fun DashboardScreen(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .widthIn(max = 540.dp)
+                                .widthIn(max = 560.dp)
                                 .testTag("home_one_tap_features_strip"),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             row1.forEach { tile ->
                                 HomeOneTapFeatureTile(
@@ -1814,13 +1938,13 @@ fun DashboardScreen(
                         }
 
                         if (row2.isNotEmpty()) {
-                            Spacer(modifier = Modifier.height(10.dp))
+                            Spacer(modifier = Modifier.height(8.dp))
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .widthIn(max = 540.dp)
+                                    .widthIn(max = 560.dp)
                                     .testTag("home_one_tap_priority_strip"),
-                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 row2.forEach { tile ->
                                     HomeOneTapFeatureTile(
@@ -1856,6 +1980,7 @@ fun DashboardScreen(
                         CyberCard(
                             borderColor = AegisLavenderBorder,
                             tone = CyberCardTone.LAVENDER,
+                            contentPadding = 14.dp,
                             modifier = Modifier
                                 .widthIn(max = 560.dp)
                                 .testTag("scheduled_guard_banner")
@@ -1943,7 +2068,7 @@ fun DashboardScreen(
                             modelManager = modelManager,
                             onModelUpdated = onModelUpdated,
                             onBeforeOpenPicker = { preferences.beginAuthorizedExternalFlow() },
-                            modifier = Modifier.widthIn(max = 540.dp)
+                            modifier = Modifier.widthIn(max = 560.dp)
                         )
                     }
                 }
@@ -1974,7 +2099,8 @@ fun DashboardScreen(
                                     context.startActivity(PermissionHelper.getAppDetailsSettingsIntent(context))
                                 }
                             },
-                            colors = ButtonDefaults.buttonColors(containerColor = AegisPurple, contentColor = AegisOnPrimaryWhite)
+                            colors = ButtonDefaults.buttonColors(containerColor = AegisPurple, contentColor = AegisOnPrimaryWhite),
+                            modifier = Modifier.heightIn(min = 48.dp)
                         ) {
                             Text("GRANT PERMISSION", fontWeight = FontWeight.Bold)
                         }
@@ -1985,7 +2111,8 @@ fun DashboardScreen(
                             colors = ButtonDefaults.outlinedButtonColors(
                                 containerColor = AegisCardBackground,
                                 contentColor = AegisTextPrimary
-                            )
+                            ),
+                            modifier = Modifier.heightIn(min = 48.dp)
                         ) {
                             Text("CANCEL", fontWeight = FontWeight.SemiBold)
                         }
@@ -2020,7 +2147,9 @@ fun DashboardScreen(
                                         containerColor = AegisCardBackground,
                                         contentColor = AegisTextPrimary
                                     ),
-                                    modifier = Modifier.weight(1f)
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .heightIn(min = 48.dp)
                                 ) {
                                     Text("PICK .TFLITE", fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                 }
@@ -2033,7 +2162,9 @@ fun DashboardScreen(
                                         containerColor = AegisLavenderSoft,
                                         contentColor = AegisPurple
                                     ),
-                                    modifier = Modifier.weight(1f)
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .heightIn(min = 48.dp)
                                 ) {
                                     Text("WEB GUARD", fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                 }
@@ -2051,7 +2182,8 @@ fun DashboardScreen(
                                     onCompleted = { onModelUpdated() }
                                 )
                             },
-                            colors = ButtonDefaults.buttonColors(containerColor = AegisPrimaryCyan, contentColor = AegisOnPrimaryWhite)
+                            colors = ButtonDefaults.buttonColors(containerColor = AegisPrimaryCyan, contentColor = AegisOnPrimaryWhite),
+                            modifier = Modifier.heightIn(min = 48.dp)
                         ) {
                             Text("DOWNLOAD AI MODEL", fontWeight = FontWeight.Bold)
                         }
@@ -2062,7 +2194,8 @@ fun DashboardScreen(
                             colors = ButtonDefaults.outlinedButtonColors(
                                 containerColor = AegisCardBackground,
                                 contentColor = AegisTextSecondary
-                            )
+                            ),
+                            modifier = Modifier.heightIn(min = 48.dp)
                         ) {
                             Text("CANCEL", fontWeight = FontWeight.SemiBold)
                         }
@@ -2100,6 +2233,7 @@ private fun ActiveStudyExtendBanner(
     CyberCard(
         borderColor = AegisLavenderBorder,
         tone = CyberCardTone.LAVENDER,
+        contentPadding = 14.dp,
         modifier = modifier.testTag("home_active_study_extend_banner")
     ) {
         Row(
@@ -2222,7 +2356,7 @@ private fun HomeOneTapFeatureTile(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 10.dp, vertical = 10.dp),
+                .padding(horizontal = 8.dp, vertical = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {

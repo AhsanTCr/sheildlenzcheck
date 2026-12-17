@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -233,8 +234,9 @@ fun LiveProtectionScreen(
                     .fillMaxSize()
                     .padding(innerPadding)
                     .padding(horizontal = 16.dp),
-                contentPadding = PaddingValues(top = 8.dp, bottom = 28.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                contentPadding = PaddingValues(top = 10.dp, bottom = 28.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 // 0. Sleek Live Protection Heartbeat Strip
                 item(key = "status_heartbeat") {
@@ -254,7 +256,10 @@ fun LiveProtectionScreen(
                             telemetry.isProtectionEnabled -> CyberCardTone.EMERALD
                             else -> CyberCardTone.LAVENDER
                         },
-                        modifier = Modifier.testTag("status_heartbeat_card")
+                        contentPadding = 14.dp,
+                        modifier = Modifier
+                            .widthIn(max = 600.dp)
+                            .testTag("status_heartbeat_card")
                     ) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -340,7 +345,11 @@ fun LiveProtectionScreen(
                             append(" • ${mindfulPausePackages.size} Pause App(s)")
                         }
                     }
-                    LuxurySectionHeader(title = "Usage & Scroll Guard", accentColor = AegisEmeraldTeal)
+                    LuxurySectionHeader(
+                        title = "Usage & Scroll Guard",
+                        accentColor = AegisEmeraldTeal,
+                        modifier = Modifier.widthIn(max = 600.dp)
+                    )
                     Spacer(modifier = Modifier.height(6.dp))
                     StatusDestinationGatewayCard(
                         title = "Mindful Pause & Reels Guard",
@@ -360,31 +369,41 @@ fun LiveProtectionScreen(
 
                 // 1. Unified Compact Permissions & Shield Health
                 item(key = "status_permissions") {
-                    LuxurySectionHeader(title = "Permissions", accentColor = AegisPurple)
-                    Spacer(modifier = Modifier.height(6.dp))
-                    SecurityHealthGaugeCard(
-                        report = healthReport,
-                        preferences = preferences,
-                        onRequestArmShield = {
-                            if (!isMasterPowerOn) {
-                                android.widget.Toast.makeText(
-                                    context,
-                                    "Shutdown is OFF in About. Turn Shutdown ON first.",
-                                    android.widget.Toast.LENGTH_SHORT
-                                ).show()
-                            } else {
-                                if (!telemetry.isProtectionEnabled) {
-                                    AegisSoundEffects.playModeOn(context)
-                                }
-                                onRequestArmShield()
-                            }
-                        }
+                    LuxurySectionHeader(
+                        title = "Permissions",
+                        accentColor = AegisPurple,
+                        modifier = Modifier.widthIn(max = 600.dp)
                     )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Box(modifier = Modifier.widthIn(max = 600.dp)) {
+                        SecurityHealthGaugeCard(
+                            report = healthReport,
+                            preferences = preferences,
+                            onRequestArmShield = {
+                                if (!isMasterPowerOn) {
+                                    android.widget.Toast.makeText(
+                                        context,
+                                        "Shutdown is OFF in About. Turn Shutdown ON first.",
+                                        android.widget.Toast.LENGTH_SHORT
+                                    ).show()
+                                } else {
+                                    if (!telemetry.isProtectionEnabled) {
+                                        AegisSoundEffects.playModeOn(context)
+                                    }
+                                    onRequestArmShield()
+                                }
+                            }
+                        )
+                    }
                 }
 
                 // 1B. Built-In Bypass Shield Diagnostics with 1-Tap Fixes
                 item(key = "status_bypass_audit") {
-                    LuxurySectionHeader(title = "Bypass Diagnostics", accentColor = AegisElectricBlue)
+                    LuxurySectionHeader(
+                        title = "Bypass Diagnostics",
+                        accentColor = AegisElectricBlue,
+                        modifier = Modifier.widthIn(max = 600.dp)
+                    )
                     Spacer(modifier = Modifier.height(6.dp))
                     BypassShieldDiagnosticsCard(
                         hasOverlay = hasOverlay,
@@ -418,12 +437,19 @@ fun LiveProtectionScreen(
 
                 // 4. All Edits & Policy Overview (Read-Only View)
                 item(key = "status_edits_overview") {
-                    LuxurySectionHeader(title = "Edits & Policy Status", accentColor = AegisChampagneGold)
+                    LuxurySectionHeader(
+                        title = "Edits & Policy Status",
+                        accentColor = AegisChampagneGold,
+                        modifier = Modifier.widthIn(max = 600.dp)
+                    )
                     Spacer(modifier = Modifier.height(6.dp))
                     CyberCard(
                         borderColor = if (editsLocked) AegisGoldBorder else AegisLavenderBorder,
                         tone = CyberCardTone.GOLD,
-                        modifier = Modifier.testTag("status_edits_overview_card")
+                        contentPadding = 16.dp,
+                        modifier = Modifier
+                            .widthIn(max = 600.dp)
+                            .testTag("status_edits_overview_card")
                     ) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -530,13 +556,18 @@ fun LiveProtectionScreen(
 
                 // 5. Shifted Monitoring & Control Hub Gateways (previously bottom of Home)
                 item(key = "status_gateways") {
-                    LuxurySectionHeader(title = "Monitoring & Tools", accentColor = AegisPurple)
+                    LuxurySectionHeader(
+                        title = "Monitoring & Tools",
+                        accentColor = AegisPurple,
+                        modifier = Modifier.widthIn(max = 600.dp)
+                    )
                     Spacer(modifier = Modifier.height(6.dp))
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
+                            .widthIn(max = 600.dp)
                             .testTag("status_navigation_section"),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         StatusDestinationGatewayCard(
                             title = "Focus & Safety Hub",
@@ -607,7 +638,9 @@ private fun StatusKeyValueRow(
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(end = 10.dp)
+            modifier = Modifier
+                .weight(1f)
+                .padding(end = 10.dp)
         ) {
             Box(
                 modifier = Modifier
@@ -621,13 +654,16 @@ private fun StatusKeyValueRow(
                 color = AegisTextSecondary,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Medium,
-                fontFamily = ClassicalBodyFont
+                fontFamily = ClassicalBodyFont,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
         }
         Surface(
             shape = RoundedCornerShape(8.dp),
             color = valueColor.copy(alpha = 0.10f),
-            border = BorderStroke(0.8.dp, valueColor.copy(alpha = 0.22f))
+            border = BorderStroke(0.8.dp, valueColor.copy(alpha = 0.22f)),
+            modifier = Modifier.widthIn(max = 185.dp)
         ) {
             Text(
                 text = value,
@@ -664,7 +700,8 @@ private fun StatusDestinationGatewayCard(
         border = BorderStroke(1.2.dp, borderColor.copy(alpha = 0.85f)),
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 76.dp)
+            .widthIn(max = 600.dp)
+            .heightIn(min = 72.dp)
             .shadow(
                 elevation = 8.dp,
                 shape = cardShape,
@@ -677,7 +714,7 @@ private fun StatusDestinationGatewayCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(brush = Brush.horizontalGradient(colors = surfaceTint))
-                .padding(horizontal = 18.dp, vertical = 16.dp),
+                .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
@@ -844,7 +881,10 @@ private fun BypassShieldDiagnosticsCard(
     CyberCard(
         borderColor = if (gaps.isEmpty()) AegisEmeraldBorder else AegisGoldBorder,
         tone = if (gaps.isEmpty()) CyberCardTone.EMERALD else CyberCardTone.GOLD,
-        modifier = Modifier.testTag("status_bypass_audit_card")
+        contentPadding = 16.dp,
+        modifier = Modifier
+            .widthIn(max = 600.dp)
+            .testTag("status_bypass_audit_card")
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),

@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -191,15 +192,19 @@ fun PiqoraxConnectorScreen(
                     .padding(innerPadding)
                     .navigationBarsPadding()
                     .padding(horizontal = 16.dp),
-                contentPadding = PaddingValues(top = 10.dp, bottom = 32.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
+                contentPadding = PaddingValues(top = 10.dp, bottom = 28.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 // 1. Connect PiqoraX Connector Prompt Card (compact Sky/Lavender/Gold with tiny info toggle)
                 item(key = "piqorax_connector_prompt") {
                     CyberCard(
                         borderColor = if (isConnectorConnected) AegisCardBorder else AegisGoldBorder,
                         tone = if (isConnectorConnected) CyberCardTone.SKY else CyberCardTone.GOLD,
-                        modifier = Modifier.testTag("piqorax_connector_prompt_card")
+                        contentPadding = 15.dp,
+                        modifier = Modifier
+                            .widthIn(max = 600.dp)
+                            .testTag("piqorax_connector_prompt_card")
                     ) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -560,7 +565,8 @@ fun PiqoraxConnectorScreen(
                 item(key = "header_time_blocker_schedule") {
                     LuxurySectionHeader(
                         title = "App Blocking Timer (Minutes or Hours)",
-                        accentColor = AegisPurple
+                        accentColor = AegisPurple,
+                        modifier = Modifier.widthIn(max = 600.dp)
                     )
                 }
 
@@ -568,7 +574,10 @@ fun PiqoraxConnectorScreen(
                     CyberCard(
                         borderColor = AegisLavenderBorder,
                         tone = CyberCardTone.LAVENDER,
-                        modifier = Modifier.testTag("time_blocker_schedule_card")
+                        contentPadding = 15.dp,
+                        modifier = Modifier
+                            .widthIn(max = 600.dp)
+                            .testTag("time_blocker_schedule_card")
                     ) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -877,7 +886,8 @@ fun PiqoraxConnectorScreen(
                     item(key = "header_active_timed_apps") {
                         LuxurySectionHeader(
                             title = "Timed-Blocked Apps (${restrictedApps.size})",
-                            accentColor = AegisPrimaryCyan
+                            accentColor = AegisPrimaryCyan,
+                            modifier = Modifier.widthIn(max = 600.dp)
                         )
                     }
 
@@ -887,23 +897,25 @@ fun PiqoraxConnectorScreen(
                         val decision = remember(entity, elapsedTickMs) {
                             TimeBlockerEngine.evaluate(entity, elapsedTickMs)
                         }
-                        TimeBlockedAppRowCard(
-                            entity = entity,
-                            appLabel = appLabel,
-                            appIcon = appInfo?.icon,
-                            decision = decision,
-                            onResetWindow = {
-                                masterKeyGate.request("reset timer for $appLabel") {
-                                    timeBlockerRepository.resetAppWindowNow(entity.packageName)
-                                    Toast.makeText(context, "Timer reset for $appLabel", Toast.LENGTH_SHORT).show()
+                        Box(modifier = Modifier.fillMaxWidth().widthIn(max = 600.dp)) {
+                            TimeBlockedAppRowCard(
+                                entity = entity,
+                                appLabel = appLabel,
+                                appIcon = appInfo?.icon,
+                                decision = decision,
+                                onResetWindow = {
+                                    masterKeyGate.request("reset timer for $appLabel") {
+                                        timeBlockerRepository.resetAppWindowNow(entity.packageName)
+                                        Toast.makeText(context, "Timer reset for $appLabel", Toast.LENGTH_SHORT).show()
+                                    }
+                                },
+                                onRemoveApp = {
+                                    masterKeyGate.request("stop blocking $appLabel") {
+                                        timeBlockerRepository.removeTimeBlockedApp(entity.packageName)
+                                    }
                                 }
-                            },
-                            onRemoveApp = {
-                                masterKeyGate.request("stop blocking $appLabel") {
-                                    timeBlockerRepository.removeTimeBlockedApp(entity.packageName)
-                                }
-                            }
-                        )
+                            )
+                        }
                     }
                 }
             }

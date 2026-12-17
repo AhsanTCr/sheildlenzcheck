@@ -43,19 +43,28 @@ enum class SafeSearchPack(
         title = "Proxy & Unblocker Guard",
         subtitle = "Stops web proxies, filter bypassers & anonymous mirror searches",
         keywords = setOf(
-            "web proxy", "unblock websites", "school unblocker", "croxyproxy",
-            "blockaway", "proxyium", "proxysite", "rammerhead", "holy unblocker",
-            "ultraviolet proxy", "proxy site", "bypass filter", "free vpn proxy",
-            "mirror site", "tor browser download", "online proxy browser", "anonymous web proxy"
+            "web proxy", "free web proxy", "online web proxy", "unblock websites",
+            "school unblocker", "croxyproxy", "blockaway", "proxyium", "proxysite",
+            "rammerhead", "holy unblocker", "ultraviolet proxy", "scramjet proxy",
+            "doge unblocker", "interstellar proxy", "proxy site", "bypass filter",
+            "free vpn proxy", "mirror site", "tor browser download",
+            "online proxy browser", "anonymous web proxy"
         ),
         domains = setOf(
-            "croxyproxy.com", "croxyproxy.net", "croxy.network", "croxy.org",
+            "croxyproxy.com", "croxyproxy.net", "croxyproxy.rocks", "croxyproxy.co",
+            "croxy.network", "croxy.org", "croxy.app",
             "proxysite.com", "proxysite.cloud", "proxyium.com", "hidemyass.com",
-            "kproxy.com", "whoer.net", "blockaway.net", "blockaway.org",
+            "kproxy.com", "whoer.net", "blockaway.net", "blockaway.org", "blockaway.info",
             "4everproxy.com", "plainproxies.com", "filterbypass.me", "hide.me",
-            "hideme.be", "proxynova.com", "spys.one", "vpnbook.com",
-            "unblockit.ch", "unblockweb.co", "megaproxy.com", "proxify.com",
-            "rammerhead.org", "ultraviolet.network", "holy-unblocker.org", "shuttleproxy.com"
+            "hideme.be", "hide.mn", "proxynova.com", "spys.one", "vpnbook.com", "vpnbook.net",
+            "unblockit.ch", "unblockweb.co", "unblockall.org", "unblocksite.org",
+            "megaproxy.com", "proxify.com", "proxyorb.com", "proxyscrape.com",
+            "rammerhead.org", "ultraviolet.network", "holy-unblocker.org", "holyubofficial.net",
+            "shuttleproxy.com", "shuttleproxy.net", "shuttle.rip",
+            "dogeproxy.com", "dogeunblocker.com", "interstellar.one", "interstellarproxy.com",
+            "emeraldproxy.com", "abyssproxy.com", "titaniumnetwork.org", "nebulaproxy.io",
+            "incognitoproxy.com", "shadowbrowser.net", "alloyproxy.com", "hypertabs.cc",
+            "ludicrous.icu", "stealthy.co", "sslsecureproxy.com"
         )
     ),
     SHORTS_DISTRACTION(

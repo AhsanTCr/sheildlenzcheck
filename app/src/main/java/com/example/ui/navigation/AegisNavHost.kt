@@ -35,6 +35,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
@@ -179,7 +180,6 @@ fun AegisNavHost(
 ) {
     val isOnboardingDone by container.preferences.isOnboardingCompleted.collectAsState()
     val pendingPairingCode by container.pendingPairingCode.collectAsState()
-    val pendingBrowserUrl by container.pendingBrowserUrl.collectAsState()
 
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
@@ -196,14 +196,6 @@ fun AegisNavHost(
     LaunchedEffect(pendingPairingCode) {
         if (!pendingPairingCode.isNullOrBlank()) {
             navController.navigate(AegisDestinations.PARENTS) {
-                launchSingleTop = true
-            }
-        }
-    }
-
-    LaunchedEffect(pendingBrowserUrl) {
-        if (!pendingBrowserUrl.isNullOrBlank()) {
-            navController.navigate(AegisDestinations.SAFE_BROWSER) {
                 launchSingleTop = true
             }
         }
@@ -298,10 +290,10 @@ fun AegisNavHost(
                                 0.dp
                             }
                         ),
-                    enterTransition = { fadeIn(animationSpec = tween(75)) },
-                    exitTransition = { fadeOut(animationSpec = tween(55)) },
-                    popEnterTransition = { fadeIn(animationSpec = tween(75)) },
-                    popExitTransition = { fadeOut(animationSpec = tween(55)) }
+                    enterTransition = { fadeIn(animationSpec = tween(180)) },
+                    exitTransition = { fadeOut(animationSpec = tween(140)) },
+                    popEnterTransition = { fadeIn(animationSpec = tween(180)) },
+                    popExitTransition = { fadeOut(animationSpec = tween(140)) }
                 ) {
                     composable(AegisDestinations.SPLASH) {
                         SplashScreen(
@@ -359,15 +351,7 @@ fun AegisNavHost(
                                 }
                             },
                             onNavigateToSafeBrowser = {
-                                if (container.preferences.fullBrowserEngineInstalled.value) {
-                                    context.startActivity(
-                                        com.example.ui.browser.HomeShortcutHelper.buildStandaloneBrowserIntent(context)
-                                    )
-                                } else {
-                                    navController.navigate(AegisDestinations.SAFE_BROWSER) {
-                                        launchSingleTop = true
-                                    }
-                                }
+                                com.example.core.update.SakeAuraDownloader.triggerPrimaryAction(context)
                             },
                             onNavigateToPiqorax = {
                                 navController.navigate(AegisDestinations.PIQORAX_CONNECTOR) {
@@ -464,26 +448,8 @@ fun AegisNavHost(
                         FocusSafetyHubScreen(
                             preferences = container.preferences,
                             onNavigateToSafeBrowser = {
-                                if (container.preferences.fullBrowserEngineInstalled.value) {
-                                    context.startActivity(
-                                        com.example.ui.browser.HomeShortcutHelper.buildStandaloneBrowserIntent(context)
-                                    )
-                                } else {
-                                    navController.navigate(AegisDestinations.SAFE_BROWSER)
-                                }
+                                com.example.core.update.SakeAuraDownloader.triggerPrimaryAction(context)
                             },
-                            onNavigateBack = { navController.popBackStack() }
-                        )
-                    }
-
-                    composable(AegisDestinations.SAFE_BROWSER) {
-                        com.example.ui.browser.SafeBrowserScreen(
-                            preferences = container.preferences,
-                            protectionRepo = container.protectionRepository,
-                            blockedDnsLogRepo = container.blockedDnsLogRepository,
-                            overlayController = container.overlayController,
-                            pendingExternalUrl = pendingBrowserUrl,
-                            onConsumePendingUrl = { container.setPendingBrowserUrl(null) },
                             onNavigateBack = { navController.popBackStack() }
                         )
                     }
@@ -587,38 +553,43 @@ private fun VipAnimatedBottomBar(
                 color = AegisLavenderBorder.copy(alpha = 0.45f)
             )
 
-            BoxWithConstraints(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(66.dp)
+            Box(
+                modifier = Modifier.fillMaxWidth(),
+                contentAlignment = Alignment.Center
             ) {
-                val tabCount = tabs.size.coerceAtLeast(1)
-                val tabWidth = maxWidth / tabCount
-                val pillWidth = (tabWidth * 0.70f).coerceIn(48.dp, 68.dp)
-
-                val animatedTabOffset by animateDpAsState(
-                    targetValue = tabWidth * activeIndex,
-                    animationSpec = spring(
-                        dampingRatio = 0.84f,
-                        stiffness = Spring.StiffnessMediumLow
-                    ),
-                    label = "VipNavIndicatorSlide"
-                )
-
-                // Calm frosted active pill behind selected icon
-                Box(
+                BoxWithConstraints(
                     modifier = Modifier
-                        .offset(x = animatedTabOffset + (tabWidth - pillWidth) / 2f, y = 7.dp)
-                        .width(pillWidth)
-                        .height(30.dp)
-                        .clip(RoundedCornerShape(50))
-                        .background(pillBrush)
-                        .border(
-                            width = 1.dp,
-                            color = AegisPrimaryCyan.copy(alpha = 0.24f),
-                            shape = RoundedCornerShape(50)
-                        )
-                )
+                        .fillMaxWidth()
+                        .widthIn(max = 560.dp)
+                        .height(68.dp)
+                ) {
+                    val tabCount = tabs.size.coerceAtLeast(1)
+                    val tabWidth = maxWidth / tabCount
+                    val pillWidth = (tabWidth * 0.68f).coerceIn(48.dp, 68.dp)
+
+                    val animatedTabOffset by animateDpAsState(
+                        targetValue = tabWidth * activeIndex,
+                        animationSpec = spring(
+                            dampingRatio = 0.84f,
+                            stiffness = Spring.StiffnessMediumLow
+                        ),
+                        label = "VipNavIndicatorSlide"
+                    )
+
+                    // Calm frosted active pill behind selected icon
+                    Box(
+                        modifier = Modifier
+                            .offset(x = animatedTabOffset + (tabWidth - pillWidth) / 2f, y = 6.dp)
+                            .width(pillWidth)
+                            .height(32.dp)
+                            .clip(RoundedCornerShape(50))
+                            .background(pillBrush)
+                            .border(
+                                width = 1.dp,
+                                color = AegisPrimaryCyan.copy(alpha = 0.24f),
+                                shape = RoundedCornerShape(50)
+                            )
+                    )
 
                 Row(
                     modifier = Modifier.fillMaxSize(),
@@ -686,6 +657,7 @@ private fun VipAnimatedBottomBar(
                             )
                         }
                     }
+                }
                 }
             }
         }

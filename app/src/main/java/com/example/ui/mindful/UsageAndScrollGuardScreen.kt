@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -150,11 +151,24 @@ fun UsageAndScrollGuardScreen(
     val lockedAppPackages by preferences.lockedAppPackages.collectAsState()
     val appLockerEnabled by preferences.appLockerEnabled.collectAsState()
 
+    val gameGuardEnabled by preferences.gameGuardEnabled.collectAsState()
+    val gameAutoDetectEnabled by preferences.gameAutoDetectEnabled.collectAsState()
+    val trackedGamePackages by preferences.trackedGamePackages.collectAsState()
+    val gameSessionLimitMinutes by preferences.gameSessionLimitMinutes.collectAsState()
+    val gameCooldownMinutes by preferences.gameCooldownMinutes.collectAsState()
+    val gameDailyCapMinutes by preferences.gameDailyCapMinutes.collectAsState()
+    val gameCurfewEnabled by preferences.gameCurfewEnabled.collectAsState()
+    val gameCurfewStartMinutes by preferences.gameCurfewStartMinutes.collectAsState()
+    val gameCurfewEndMinutes by preferences.gameCurfewEndMinutes.collectAsState()
+    val gameCooldownUntilMillis by preferences.gameCooldownUntilMillis.collectAsState()
+    val dailyGameTotalSeconds by preferences.dailyGameTotalSeconds.collectAsState()
+
     val masterKeyGate = rememberMasterKeyGate(preferences)
 
     var hasAccessibility by remember { mutableStateOf(telemetry.isAccessibilityActive) }
     var installedApps by remember { mutableStateOf<List<InstalledAppEntry>>(emptyList()) }
     var showAppPickerDialog by remember { mutableStateOf(false) }
+    var showTrackedGamesPicker by remember { mutableStateOf(false) }
     var showPreviewBreathing by remember { mutableStateOf(false) }
     var selectedAppForControl by remember { mutableStateOf<AppUsageRowUi?>(null) }
     var nowMillis by remember { mutableLongStateOf(System.currentTimeMillis()) }
@@ -252,7 +266,8 @@ fun UsageAndScrollGuardScreen(
                     .navigationBarsPadding()
                     .padding(horizontal = 16.dp),
                 contentPadding = PaddingValues(top = 10.dp, bottom = 32.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 item(key = "hero_reels_usage") {
                     HeroUsageAndReelsCard(
@@ -386,6 +401,95 @@ fun UsageAndScrollGuardScreen(
                         onPreviewBreathingPause = {
                             AegisSoundEffects.playTap(context)
                             showPreviewBreathing = true
+                        }
+                    )
+                }
+
+                item(key = "header_gaming_guard") {
+                    LuxurySectionHeader(
+                        title = "Gaming Addiction Control",
+                        accentColor = AegisChampagneGold,
+                        modifier = Modifier.widthIn(max = 600.dp)
+                    )
+                }
+
+                item(key = "gaming_addiction_control") {
+                    val curfewLabel = "${AegisPreferences.formatClockTime(gameCurfewStartMinutes)} – ${AegisPreferences.formatClockTime(gameCurfewEndMinutes)}"
+                    val remainingCooldown = (gameCooldownUntilMillis - nowMillis).coerceAtLeast(0L)
+                    GamingAddictionControlCard(
+                        gameGuardEnabled = gameGuardEnabled,
+                        gameAutoDetectEnabled = gameAutoDetectEnabled,
+                        trackedGamesCount = trackedGamePackages.size,
+                        sessionLimitMinutes = gameSessionLimitMinutes,
+                        cooldownMinutes = gameCooldownMinutes,
+                        dailyCapMinutes = gameDailyCapMinutes,
+                        curfewEnabled = gameCurfewEnabled,
+                        curfewWindowLabel = curfewLabel,
+                        dailyGameTotalSeconds = dailyGameTotalSeconds,
+                        remainingCooldownMillis = remainingCooldown,
+                        onToggleGameGuard = { next ->
+                            if (!next) {
+                                masterKeyGate.request("turn off Gaming Addiction Control") {
+                                    preferences.setGameGuardEnabled(false)
+                                }
+                            } else {
+                                AegisSoundEffects.playModeOn(context)
+                                preferences.setGameGuardEnabled(true)
+                            }
+                        },
+                        onToggleAutoDetect = { next ->
+                            AegisSoundEffects.playTap(context)
+                            preferences.setGameAutoDetectEnabled(next)
+                        },
+                        onChangeSessionLimit = { mins ->
+                            if (mins > gameSessionLimitMinutes) {
+                                masterKeyGate.request("raise game session cap to ${mins}m") {
+                                    preferences.setGameSessionLimitMinutes(mins)
+                                }
+                            } else {
+                                AegisSoundEffects.playTap(context)
+                                preferences.setGameSessionLimitMinutes(mins)
+                            }
+                        },
+                        onChangeCooldown = { mins ->
+                            if (mins < gameCooldownMinutes) {
+                                masterKeyGate.request("shorten game cooldown to ${mins}m") {
+                                    preferences.setGameCooldownMinutes(mins)
+                                }
+                            } else {
+                                AegisSoundEffects.playTap(context)
+                                preferences.setGameCooldownMinutes(mins)
+                            }
+                        },
+                        onChangeDailyCap = { mins ->
+                            if (mins > gameDailyCapMinutes) {
+                                masterKeyGate.request("raise daily gaming cap to ${mins}m") {
+                                    preferences.setGameDailyCapMinutes(mins)
+                                }
+                            } else {
+                                AegisSoundEffects.playTap(context)
+                                preferences.setGameDailyCapMinutes(mins)
+                            }
+                        },
+                        onToggleCurfew = { next ->
+                            if (!next) {
+                                masterKeyGate.request("disable nightly game curfew") {
+                                    preferences.setGameCurfew(false)
+                                }
+                            } else {
+                                AegisSoundEffects.playModeOn(context)
+                                preferences.setGameCurfew(true)
+                            }
+                        },
+                        onOpenTrackedGamesPicker = {
+                            AegisSoundEffects.playTap(context)
+                            showTrackedGamesPicker = true
+                        },
+                        onUnlockGameLockWithPin = {
+                            masterKeyGate.request("unlock active game cooldown") {
+                                preferences.unlockGameLockWithPin()
+                                Toast.makeText(context, "Game cooldown cleared", Toast.LENGTH_SHORT).show()
+                            }
                         }
                     )
                 }
@@ -614,6 +718,25 @@ fun UsageAndScrollGuardScreen(
                 }
             },
             onDismiss = { showAppPickerDialog = false }
+        )
+    }
+
+    if (showTrackedGamesPicker) {
+        TrackedGamesPickerDialog(
+            installedApps = installedApps,
+            trackedPackages = trackedGamePackages,
+            onTogglePackage = { pkg ->
+                val isRemoving = pkg in trackedGamePackages
+                if (isRemoving) {
+                    masterKeyGate.request("untrack game package") {
+                        preferences.toggleTrackedGamePackage(pkg)
+                    }
+                } else {
+                    AegisSoundEffects.playTap(context)
+                    preferences.toggleTrackedGamePackage(pkg)
+                }
+            },
+            onDismiss = { showTrackedGamesPicker = false }
         )
     }
 

@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -47,6 +48,7 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SelfImprovement
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Shield
+import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -1561,9 +1563,412 @@ internal fun InAppBreathingPreviewDialog(
                 colors = ButtonDefaults.buttonColors(
                     containerColor = AegisEmeraldTeal,
                     contentColor = AegisOnPrimaryWhite
-                )
+                ),
+                modifier = Modifier.heightIn(min = 48.dp)
             ) {
                 Text("CLOSE PREVIEW", fontWeight = FontWeight.Bold)
+            }
+        }
+    )
+}
+
+@Composable
+internal fun GamingAddictionControlCard(
+    gameGuardEnabled: Boolean,
+    gameAutoDetectEnabled: Boolean,
+    trackedGamesCount: Int,
+    sessionLimitMinutes: Int,
+    cooldownMinutes: Int,
+    dailyCapMinutes: Int,
+    curfewEnabled: Boolean,
+    curfewWindowLabel: String,
+    dailyGameTotalSeconds: Int,
+    remainingCooldownMillis: Long,
+    onToggleGameGuard: (Boolean) -> Unit,
+    onToggleAutoDetect: (Boolean) -> Unit,
+    onChangeSessionLimit: (Int) -> Unit,
+    onChangeCooldown: (Int) -> Unit,
+    onChangeDailyCap: (Int) -> Unit,
+    onToggleCurfew: (Boolean) -> Unit,
+    onOpenTrackedGamesPicker: () -> Unit,
+    onUnlockGameLockWithPin: () -> Unit
+) {
+    CyberCard(
+        borderColor = if (gameGuardEnabled) AegisGoldBorder else AegisCardBorder,
+        tone = CyberCardTone.GOLD,
+        contentPadding = 14.dp,
+        modifier = Modifier
+            .fillMaxWidth()
+            .widthIn(max = 600.dp)
+            .testTag("gaming_addiction_control_card")
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.weight(1f).padding(end = 8.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(38.dp)
+                            .clip(RoundedCornerShape(11.dp))
+                            .background(AegisChampagneGold.copy(alpha = 0.16f)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.SportsEsports,
+                            contentDescription = null,
+                            tint = AegisChampagneGold,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(10.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Gaming Addiction Control",
+                            color = AegisTextPrimary,
+                            fontSize = 14.5.sp,
+                            fontWeight = FontWeight.Bold,
+                            fontFamily = ClassicalDisplayFont,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Text(
+                            text = "${ShortVideoScrollDetector.formatMinutesCompact(dailyGameTotalSeconds)} played • $trackedGamesCount game(s) tracked",
+                            color = AegisTextSecondary,
+                            fontSize = 11.5.sp,
+                            fontFamily = ClassicalBodyFont,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+                Switch(
+                    checked = gameGuardEnabled,
+                    onCheckedChange = onToggleGameGuard,
+                    colors = SwitchDefaults.colors(
+                        checkedThumbColor = AegisOnPrimaryWhite,
+                        checkedTrackColor = AegisChampagneGold
+                    ),
+                    modifier = Modifier.testTag("gaming_guard_master_switch")
+                )
+            }
+
+            if (remainingCooldownMillis > 0L) {
+                val minsLeft = ((remainingCooldownMillis + 59_999L) / 60_000L).coerceAtLeast(1L)
+                OutlinedButton(
+                    onClick = onUnlockGameLockWithPin,
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp)
+                        .testTag("gaming_guard_pin_unlock_button")
+                ) {
+                    Icon(Icons.Default.LockOpen, contentDescription = null, tint = AegisWarningAmber, modifier = Modifier.size(16.dp))
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text("COOLDOWN ${minsLeft}M LEFT • UNLOCK WITH PIN", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = AegisWarningAmber)
+                }
+            }
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(Color.White.copy(alpha = 0.72f))
+                    .padding(horizontal = 12.dp, vertical = 6.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
+                    Text(
+                        text = "Auto-Detect Installed Games",
+                        color = AegisTextPrimary,
+                        fontSize = 12.5.sp,
+                        fontWeight = FontWeight.Bold,
+                        fontFamily = ClassicalBodyFont
+                    )
+                    Text(
+                        text = "Watches installed & popular game packages automatically",
+                        color = AegisTextSecondary,
+                        fontSize = 10.5.sp,
+                        fontFamily = ClassicalBodyFont
+                    )
+                }
+                Switch(
+                    checked = gameAutoDetectEnabled,
+                    onCheckedChange = onToggleAutoDetect,
+                    colors = SwitchDefaults.colors(checkedTrackColor = AegisChampagneGold),
+                    modifier = Modifier.testTag("game_auto_detect_switch")
+                )
+            }
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(Color.White.copy(alpha = 0.72f))
+                    .padding(horizontal = 12.dp, vertical = 6.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
+                    Text(
+                        text = "Nightly Game Curfew",
+                        color = AegisTextPrimary,
+                        fontSize = 12.5.sp,
+                        fontWeight = FontWeight.Bold,
+                        fontFamily = ClassicalBodyFont
+                    )
+                    Text(
+                        text = if (curfewEnabled) "Locked during $curfewWindowLabel" else "Off ($curfewWindowLabel)",
+                        color = if (curfewEnabled) AegisChampagneGold else AegisTextSecondary,
+                        fontSize = 10.5.sp,
+                        fontFamily = ClassicalBodyFont
+                    )
+                }
+                Switch(
+                    checked = curfewEnabled,
+                    onCheckedChange = onToggleCurfew,
+                    colors = SwitchDefaults.colors(checkedTrackColor = AegisChampagneGold),
+                    modifier = Modifier.testTag("game_curfew_switch")
+                )
+            }
+
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text("Session Limit", color = AegisTextSecondary, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold)
+                    Text("${sessionLimitMinutes}m", color = AegisChampagneGold, fontSize = 11.5.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace)
+                }
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf(15, 30, 45, 60).forEach { mins ->
+                        val picked = sessionLimitMinutes == mins
+                        OutlinedButton(
+                            onClick = { onChangeSessionLimit(mins) },
+                            shape = RoundedCornerShape(10.dp),
+                            contentPadding = PaddingValues(0.dp),
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                containerColor = if (picked) AegisChampagneGold else AegisCardBackground,
+                                contentColor = if (picked) AegisOnPrimaryWhite else AegisTextPrimary
+                            ),
+                            modifier = Modifier.weight(1f).height(48.dp)
+                        ) {
+                            Text("${mins}m", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+            }
+
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text("Cooldown Break & Daily Cap", color = AegisTextSecondary, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        text = "${cooldownMinutes}m break • ${if (dailyCapMinutes <= 0) "No cap" else "${dailyCapMinutes}m/day"}",
+                        color = AegisPrimaryCyan,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        fontFamily = FontFamily.Monospace
+                    )
+                }
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf(10, 15, 30).forEach { cool ->
+                        val picked = cooldownMinutes == cool
+                        OutlinedButton(
+                            onClick = { onChangeCooldown(cool) },
+                            shape = RoundedCornerShape(10.dp),
+                            contentPadding = PaddingValues(0.dp),
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                containerColor = if (picked) AegisPrimaryCyan else AegisCardBackground,
+                                contentColor = if (picked) AegisOnPrimaryWhite else AegisTextPrimary
+                            ),
+                            modifier = Modifier.weight(1f).height(48.dp)
+                        ) {
+                            Text("${cool}m Break", fontSize = 10.5.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                        }
+                    }
+                    listOf(60, 120).forEach { cap ->
+                        val picked = dailyCapMinutes == cap
+                        OutlinedButton(
+                            onClick = { onChangeDailyCap(cap) },
+                            shape = RoundedCornerShape(10.dp),
+                            contentPadding = PaddingValues(0.dp),
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                containerColor = if (picked) AegisPurple else AegisCardBackground,
+                                contentColor = if (picked) AegisOnPrimaryWhite else AegisTextPrimary
+                            ),
+                            modifier = Modifier.weight(1f).height(48.dp)
+                        ) {
+                            Text("${cap}m Cap", fontSize = 10.5.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                        }
+                    }
+                }
+            }
+
+            Button(
+                onClick = onOpenTrackedGamesPicker,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = AegisChampagneGold,
+                    contentColor = AegisOnPrimaryWhite
+                ),
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .testTag("configure_tracked_games_button")
+            ) {
+                Icon(Icons.Default.SportsEsports, contentDescription = null, modifier = Modifier.size(16.dp))
+                Spacer(modifier = Modifier.width(6.dp))
+                Text("CONFIGURE TRACKED GAMES ($trackedGamesCount)", fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
+            }
+        }
+    }
+}
+
+@Composable
+internal fun TrackedGamesPickerDialog(
+    installedApps: List<InstalledAppEntry>,
+    trackedPackages: Set<String>,
+    onTogglePackage: (String) -> Unit,
+    onDismiss: () -> Unit
+) {
+    var search by remember { mutableStateOf("") }
+    val filtered = remember(installedApps, search, trackedPackages) {
+        val q = search.trim().lowercase()
+        val list = if (q.isBlank()) installedApps
+        else installedApps.filter { it.label.lowercase().contains(q) || it.packageName.lowercase().contains(q) }
+        list.sortedByDescending { it.packageName in trackedPackages }
+    }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = AegisChampagneSoft,
+        titleContentColor = AegisTextPrimary,
+        modifier = Modifier.testTag("tracked_games_picker_dialog"),
+        title = {
+            Text(
+                text = "Tracked Games",
+                fontWeight = FontWeight.Bold,
+                fontFamily = ClassicalDisplayFont
+            )
+        },
+        text = {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                OutlinedTextField(
+                    value = search,
+                    onValueChange = { search = it },
+                    label = { Text("Search installed games & apps") },
+                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                    trailingIcon = {
+                        if (search.isNotEmpty()) {
+                            IconButton(
+                                onClick = { search = "" },
+                                modifier = Modifier.size(48.dp)
+                            ) {
+                                Icon(Icons.Default.Close, contentDescription = "Clear search")
+                            }
+                        }
+                    },
+                    singleLine = true,
+                    shape = RoundedCornerShape(12.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = AegisChampagneGold,
+                        unfocusedBorderColor = AegisGoldBorder,
+                        focusedContainerColor = Color.White,
+                        unfocusedContainerColor = Color.White
+                    ),
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = 300.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    items(filtered, key = { it.packageName }) { app ->
+                        val checked = app.packageName in trackedPackages
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 48.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(if (checked) AegisChampagneGold.copy(alpha = 0.16f) else Color.White.copy(alpha = 0.72f))
+                                .clickable { onTogglePackage(app.packageName) }
+                                .padding(horizontal = 10.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            if (app.icon != null) {
+                                Image(
+                                    bitmap = app.icon,
+                                    contentDescription = app.label,
+                                    modifier = Modifier
+                                        .size(28.dp)
+                                        .clip(RoundedCornerShape(7.dp))
+                                )
+                            } else {
+                                Box(
+                                    modifier = Modifier
+                                        .size(28.dp)
+                                        .clip(RoundedCornerShape(7.dp))
+                                        .background(AegisChampagneGold.copy(alpha = 0.16f)),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        text = app.label.take(1).uppercase(),
+                                        color = AegisChampagneGold,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
+                            }
+                            Spacer(modifier = Modifier.width(10.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = app.label,
+                                    color = AegisTextPrimary,
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Text(
+                                    text = app.packageName,
+                                    color = AegisTextMuted,
+                                    fontSize = 10.sp,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                            Checkbox(
+                                checked = checked,
+                                onCheckedChange = { onTogglePackage(app.packageName) },
+                                colors = CheckboxDefaults.colors(checkedColor = AegisChampagneGold)
+                            )
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = onDismiss,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = AegisChampagneGold,
+                    contentColor = AegisOnPrimaryWhite
+                ),
+                modifier = Modifier.heightIn(min = 48.dp)
+            ) {
+                Text("DONE", fontWeight = FontWeight.Bold)
             }
         }
     )

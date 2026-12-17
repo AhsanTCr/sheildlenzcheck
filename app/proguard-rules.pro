@@ -11,7 +11,6 @@
 
 # Activities, Services, BroadcastReceivers, DeviceAdminReceiver, AppWidgetProvider
 -keep class com.example.MainActivity { *; }
--keep class com.example.ui.browser.BrowserActivity { *; }
 -keep class * extends android.content.BroadcastReceiver { *; }
 -keep class * extends android.app.admin.DeviceAdminReceiver { *; }
 -keep class * extends android.app.Service { *; }

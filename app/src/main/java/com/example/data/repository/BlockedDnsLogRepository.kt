@@ -98,5 +98,6 @@ class BlockedDnsLogRepository(
         const val CATEGORY_SEARCH = "SEARCH"
         const val CATEGORY_CUSTOM_DOMAIN = "CUSTOM_DOMAIN"
         const val CATEGORY_CUSTOM_KEYWORD = "CUSTOM_KEYWORD"
+        const val CATEGORY_BYPASS = "PROXY_BYPASS"
     }
 }

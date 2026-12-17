@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -8,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -26,6 +28,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -249,13 +252,20 @@ fun rememberMasterKeyGate(preferences: AegisPreferences): MasterKeyGateState {
                                 .testTag("master_key_forgot_qr_matrix")
                         )
                         Spacer(modifier = Modifier.height(6.dp))
-                        Text(
-                            text = "Challenge ID: $challengeCode",
-                            color = AegisTextPrimary,
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Bold,
-                            fontFamily = FontFamily.Monospace
-                        )
+                        Surface(
+                            shape = RoundedCornerShape(50),
+                            color = AegisCardBackground,
+                            border = BorderStroke(1.dp, AegisGoldBorder)
+                        ) {
+                            Text(
+                                text = "Challenge ID: $challengeCode",
+                                color = AegisTextPrimary,
+                                fontSize = 11.5.sp,
+                                fontWeight = FontWeight.Bold,
+                                fontFamily = FontFamily.Monospace,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
+                            )
+                        }
                         Spacer(modifier = Modifier.height(10.dp))
                         OutlinedTextField(
                             value = recoveryCodeInput,
@@ -311,7 +321,9 @@ fun rememberMasterKeyGate(preferences: AegisPreferences): MasterKeyGateState {
                                 showForgotPinQr = false
                                 keyError = null
                             },
-                            modifier = Modifier.align(Alignment.End)
+                            modifier = Modifier
+                                .align(Alignment.End)
+                                .heightIn(min = 48.dp)
                         ) {
                             Text("Back to PIN entry", fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold)
                         }
@@ -376,6 +388,7 @@ fun rememberMasterKeyGate(preferences: AegisPreferences): MasterKeyGateState {
                                 },
                                 modifier = Modifier
                                     .align(Alignment.End)
+                                    .heightIn(min = 48.dp)
                                     .testTag("master_key_forgot_pin_button")
                             ) {
                                 Text(
@@ -438,7 +451,9 @@ fun rememberMasterKeyGate(preferences: AegisPreferences): MasterKeyGateState {
                         containerColor = if (hasGuardianPin && showForgotPinQr) AegisChampagneGold else AegisPurple,
                         contentColor = AegisOnPrimaryWhite
                     ),
-                    modifier = Modifier.testTag("master_key_prompt_confirm")
+                    modifier = Modifier
+                        .heightIn(min = 48.dp)
+                        .testTag("master_key_prompt_confirm")
                 ) {
                     Text(
                         text = when {
@@ -457,7 +472,9 @@ fun rememberMasterKeyGate(preferences: AegisPreferences): MasterKeyGateState {
                         containerColor = AegisChampagneSoft,
                         contentColor = AegisTextPrimary
                     ),
-                    modifier = Modifier.testTag("master_key_prompt_cancel")
+                    modifier = Modifier
+                        .heightIn(min = 48.dp)
+                        .testTag("master_key_prompt_cancel")
                 ) {
                     Text("CANCEL", fontWeight = FontWeight.SemiBold)
                 }

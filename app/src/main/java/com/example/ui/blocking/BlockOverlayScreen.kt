@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -190,7 +191,7 @@ fun BlockOverlayScreen(
                 .widthIn(max = 520.dp)
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp, vertical = 20.dp),
+                .padding(horizontal = 20.dp, vertical = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
@@ -230,7 +231,7 @@ fun BlockOverlayScreen(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(18.dp))
+                Spacer(modifier = Modifier.height(14.dp))
             }
 
             // Calm animated countdown / policy ring on the resting surface
@@ -241,9 +242,9 @@ fun BlockOverlayScreen(
                 primaryColor = AegisPrimaryCyan,
                 secondaryColor = AegisPurple,
                 accentColor = AegisGoldBright,
-                ringSize = 154.dp,
+                ringSize = 144.dp,
                 strokeWidth = 9.dp,
-                centerFontSize = 20.sp,
+                centerFontSize = 19.sp,
                 discreetMode = discreetMode,
                 modifier = if (showTimer) Modifier.testTag("block_screen_timer_badge") else Modifier,
                 centerIconContent = {
@@ -256,7 +257,7 @@ fun BlockOverlayScreen(
                 }
             )
 
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
             Text(
                 text = resolvedHeadline,
@@ -293,7 +294,7 @@ fun BlockOverlayScreen(
                 )
             }
 
-            Spacer(modifier = Modifier.height(22.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
             if (effectiveReturnHome) {
                 Button(
@@ -561,7 +562,9 @@ fun BlockOverlayScreen(
                                     showForgotPinQr = false
                                     pinError = null
                                 },
-                                modifier = Modifier.align(Alignment.End)
+                                modifier = Modifier
+                                    .align(Alignment.End)
+                                    .heightIn(min = 48.dp)
                             ) {
                                 Text("Back to PIN entry", fontSize = 11.5.sp)
                             }
@@ -623,6 +626,7 @@ fun BlockOverlayScreen(
                                     },
                                     modifier = Modifier
                                         .align(Alignment.End)
+                                        .heightIn(min = 48.dp)
                                         .testTag("block_screen_forgot_pin_button")
                                 ) {
                                     Text("Forgot PIN?", color = AegisPurple, fontWeight = FontWeight.Bold, fontSize = 12.sp)
@@ -650,6 +654,7 @@ fun BlockOverlayScreen(
                                     shape = RoundedCornerShape(12.dp),
                                     modifier = Modifier
                                         .fillMaxWidth()
+                                        .heightIn(min = 48.dp)
                                         .testTag("block_screen_double_time_button")
                                 ) {
                                     Text(
@@ -679,7 +684,8 @@ fun BlockOverlayScreen(
                         colors = ButtonDefaults.buttonColors(
                             containerColor = AegisPrimaryCyan,
                             contentColor = AegisOnPrimaryWhite
-                        )
+                        ),
+                        modifier = Modifier.heightIn(min = 48.dp)
                     ) {
                         Text(
                             text = if (showForgotPinQr && showQrUnlock) "RESET & CONTINUE" else "VERIFY (SHIELD ON)",
@@ -693,7 +699,8 @@ fun BlockOverlayScreen(
                             showPinDialog = false
                             showForgotPinQr = false
                         },
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = AegisTextSecondary)
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = AegisTextSecondary),
+                        modifier = Modifier.heightIn(min = 48.dp)
                     ) {
                         Text("CANCEL")
                     }

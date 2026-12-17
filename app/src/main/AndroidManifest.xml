@@ -25,6 +25,12 @@
         android:protectionLevel="signature" />
     <uses-permission android:name="com.ahsantcr.permission.APP_PASS_BRIDGE" />
 
+    <!-- Signature-Protected SakeAura Policy Sync Bridge -->
+    <permission
+        android:name="com.ahsantcr.permission.SAKEAURA_POLICY_BRIDGE"
+        android:protectionLevel="signature" />
+    <uses-permission android:name="com.ahsantcr.permission.SAKEAURA_POLICY_BRIDGE" />
+
     <uses-feature
         android:name="android.hardware.camera.any"
         android:required="false" />
@@ -49,6 +55,7 @@
             <data android:scheme="content" />
         </intent>
         <package android:name="com.ahsantcr.piqorax" />
+        <package android:name="com.ahsantcr.sakeaura" />
     </queries>
 
     <application
@@ -79,38 +86,6 @@
                 <data android:scheme="sheildlenz" android:host="pair" />
             </intent-filter>
         </activity>
-
-        <!-- Standalone Chrome-Alternative Browser Window -->
-        <activity
-            android:name=".ui.browser.BrowserActivity"
-            android:configChanges="orientation|screenSize|keyboardHidden"
-            android:exported="true"
-            android:label="@string/browser_app_name"
-            android:launchMode="singleTask"
-            android:taskAffinity="com.ahsan.tcr.sheildlenz.browser"
-            android:theme="@style/Theme.MyApplication">
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="http" />
-                <data android:scheme="https" />
-            </intent-filter>
-        </activity>
-
-        <!-- Optional Toggleable Home / App Drawer Icon for SakeAura -->
-        <activity-alias
-            android:name=".SakeAuraLauncherAlias"
-            android:enabled="false"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher_round"
-            android:label="@string/browser_app_name"
-            android:targetActivity=".ui.browser.BrowserActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity-alias>
 
         <!-- Standalone Time-Based Blocker Full-Screen Lock Activity -->
         <activity
@@ -261,6 +236,13 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths" />
         </provider>
+
+        <!-- Signature-Protected Policy Provider for Standalone SakeAura Browser -->
+        <provider
+            android:name=".security.bridge.SakeAuraPolicyProvider"
+            android:authorities="${applicationId}.sakeaurapolicy"
+            android:exported="true"
+            android:readPermission="com.ahsantcr.permission.SAKEAURA_POLICY_BRIDGE" />
 
     </application>
 

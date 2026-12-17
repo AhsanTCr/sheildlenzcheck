@@ -160,6 +160,7 @@ fun CyberCard(
     modifier: Modifier = Modifier,
     borderColor: Color = AegisCardBorder,
     tone: CyberCardTone? = null,
+    contentPadding: Dp = 18.dp,
     onClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
@@ -271,7 +272,7 @@ fun CyberCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(20.dp),
+                .padding(contentPadding),
             content = content
         )
     }
@@ -481,10 +482,10 @@ fun MetricTile(
         Text(
             text = value,
             color = AegisTextPrimary,
-            fontSize = 28.sp,
+            fontSize = 26.sp,
             fontWeight = FontWeight.Bold,
             fontFamily = ClassicalDisplayFont,
-            modifier = Modifier.padding(top = 10.dp)
+            modifier = Modifier.padding(top = 8.dp)
         )
         if (caption != null) {
             Text(
@@ -492,10 +493,10 @@ fun MetricTile(
                 color = AegisTextMuted,
                 fontSize = 12.sp,
                 fontFamily = ClassicalBodyFont,
-                modifier = Modifier.padding(top = 4.dp)
+                modifier = Modifier.padding(top = 3.dp)
             )
         }
-        Spacer(modifier = Modifier.height(10.dp))
+        Spacer(modifier = Modifier.height(8.dp))
         Box(
             modifier = Modifier
                 .width(42.dp)

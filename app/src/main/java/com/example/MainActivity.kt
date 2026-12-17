@@ -24,6 +24,7 @@ import androidx.credentials.CredentialManager
 import androidx.lifecycle.lifecycleScope
 import com.example.core.audio.AegisSoundEffects
 import com.example.core.permissions.PermissionHelper
+import com.example.core.update.SakeAuraDownloader
 import com.example.core.update.UpdateChecker
 import com.example.data.preferences.AegisPreferences
 import com.example.data.repository.ParentChildRepository
@@ -91,7 +92,7 @@ class MainActivity : ComponentActivity() {
         AegisSoundEffects.setEnabled(container.preferences.touchSoundsEnabled.value)
         AegisSoundEffects.setAutoSelectorEnabled(container.preferences.autoSoundSelectorEnabled.value)
         AegisSoundEffects.prewarm(this.applicationContext)
-        com.example.ui.browser.SakeAuraSitePreloader.prewarmEngine(this.applicationContext, container.preferences)
+        SakeAuraDownloader.refreshInstallStatus(this.applicationContext)
         // Silently check latest GitHub release vs current app version on startup & pre-download at 100 KB/s
         UpdateChecker.startCheckForUpdates(this, showUpToDatePopup = false)
         enableEdgeToEdge(
@@ -183,8 +184,6 @@ class MainActivity : ComponentActivity() {
             if (!code.isNullOrBlank()) {
                 container.setPendingPairingCode(code)
             }
-        } else if (data.scheme.equals("http", ignoreCase = true) || data.scheme.equals("https", ignoreCase = true)) {
-            container.setPendingBrowserUrl(data.toString())
         }
     }
 
@@ -193,6 +192,7 @@ class MainActivity : ComponentActivity() {
         container.preferences.consumeAuthorizedExternalFlow()
         container.protectionRepository.refreshPermissionHealth()
         com.example.widget.SheildlenzAppWidgetProvider.requestWidgetRefresh(this)
+        SakeAuraDownloader.retryPendingInstallIfAuthorized(this)
         if (!container.preferences.masterPowerEnabled.value) {
             com.example.services.protection.MasterPowerController.engageZeroBatteryShutdown(this, container)
             UpdateChecker.retryPendingInstallIfAuthorized(this)
