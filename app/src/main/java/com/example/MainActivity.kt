@@ -35,6 +35,7 @@ import com.example.ui.auth.GoogleSignInManager
 import com.example.ui.navigation.AegisNavHost
 import com.example.ui.theme.AegisShieldTheme
 import com.example.ui.theme.AegisVoidBackground
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -43,8 +44,10 @@ class MainActivity : ComponentActivity() {
     private var promptedShieldRearmInSession = false
 
     override fun attachBaseContext(newBase: Context) {
-        val langCode = runCatching { AegisPreferences(newBase).appLanguageCode.value }
-            .getOrDefault("system")
+        val langCode = runCatching {
+            newBase.getSharedPreferences("aegis_shield_prefs", Context.MODE_PRIVATE)
+                .getString("key_app_language_code", "system") ?: "system"
+        }.getOrDefault("system")
         if (langCode.isBlank() || langCode == "system") {
             super.attachBaseContext(newBase)
             return
@@ -91,8 +94,16 @@ class MainActivity : ComponentActivity() {
         }
         AegisSoundEffects.setEnabled(container.preferences.touchSoundsEnabled.value)
         AegisSoundEffects.setAutoSelectorEnabled(container.preferences.autoSoundSelectorEnabled.value)
-        AegisSoundEffects.prewarm(this.applicationContext)
-        SakeAuraDownloader.refreshInstallStatus(this.applicationContext)
+        val appCtx = this.applicationContext
+        lifecycleScope.launch(Dispatchers.IO) {
+            AegisSoundEffects.prewarm(appCtx)
+            val prefs = appCtx.getSharedPreferences("aegis_shield_prefs", Context.MODE_PRIVATE)
+            if (!prefs.getBoolean("key_legacy_browser_purged_v1", false)) {
+                container.preferences.purgeLegacyBrowserArtifacts(appCtx)
+                prefs.edit().putBoolean("key_legacy_browser_purged_v1", true).apply()
+            }
+        }
+        SakeAuraDownloader.refreshInstallStatus(appCtx)
         // Silently check latest GitHub release vs current app version on startup & pre-download at 100 KB/s
         UpdateChecker.startCheckForUpdates(this, showUpToDatePopup = false)
         enableEdgeToEdge(

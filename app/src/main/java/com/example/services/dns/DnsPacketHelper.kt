@@ -32,13 +32,77 @@ object DnsPacketHelper {
         "cloudflare-dns.com",
         "mozilla.cloudflare-dns.com",
         "chrome.cloudflare-dns.com",
+        "odoh.cloudflare-dns.com",
+        "1dot1t1dot1.cloudflare-dns.com",
+        "use-application-dns.net",
+        "mask.icloud.com",
+        "mask-h2.icloud.com",
         "dns.quad9.net",
         "dns9.quad9.net",
         "dns10.quad9.net",
         "dns11.quad9.net",
         "doh.opendns.com",
-        "familyshield.opendns.com",
-        "dns.nextdns.io"
+        "dns.nextdns.io",
+        "doh.dns.sb",
+        "dot.sb",
+        "doh.adguard.com",
+        "dns.adguard.com",
+        "dns.adguard-dns.com",
+        "unfiltered.adguard-dns.com",
+        "doh.mullvad.net",
+        "dns.mullvad.net",
+        "doh.libredns.gr",
+        "dns.controld.com",
+        "freedns.controld.com",
+        "dns.switch.ch",
+        "dns.digitale-gesellschaft.ch",
+        "doh.pub",
+        "dns.alidns.com",
+        "dns.yandex.net",
+        "dns.twnic.tw"
+    )
+
+    private val SAFE_PROXY_EXEMPT_ROOTS = setOf(
+        "google.com", "googleapis.com", "gstatic.com", "googleusercontent.com",
+        "github.com", "githubusercontent.com", "mozilla.org", "microsoft.com",
+        "apple.com", "android.com", "cloudflare.com", "wikipedia.org",
+        "khanacademy.org", "stackoverflow.com"
+    )
+
+    private val RISKY_PROXY_TLDS_OR_SUFFIXES = setOf(
+        "win", "gd", "xyz", "top", "icu", "buzz", "cfd", "rest", "sbs",
+        "shop", "cc", "gq", "tk", "ml", "ga", "cf", "vip", "pro", "site",
+        "online", "fun", "click", "club", "live", "lol", "mom", "space",
+        "work", "lat", "pages.dev", "workers.dev", "vercel.app",
+        "netlify.app", "onrender.com", "glitch.me", "replit.app"
+    )
+
+    private val PROXY_HEURISTIC_SUBSTRINGS = listOf(
+        "fastproxy", "webproxy", "freeproxy", "anonproxy", "stealthproxy",
+        "croxyproxy", "blockaway", "rammerhead", "unblocker", "proxyium",
+        "proxysite", "4everproxy", "plainproxies", "filterbypass",
+        "dogeproxy", "emeraldproxy", "abyssproxy", "nebulaproxy",
+        "incognitoproxy", "alloyproxy", "shuttleproxy", "interstellarproxy",
+        "holy-unblocker", "sslsecureproxy", "ultravioletproxy", "scramjet"
+    )
+
+    private val BUILTIN_PROXY_DOMAINS = setOf(
+        "fastproxy.win",
+        "proxy.gd",
+        "croxyproxy.com", "croxyproxy.net", "croxyproxy.rocks", "croxyproxy.co",
+        "croxy.network", "croxy.org", "croxy.app",
+        "proxysite.com", "proxysite.cloud", "proxyium.com", "hidemyass.com",
+        "kproxy.com", "whoer.net", "blockaway.net", "blockaway.org", "blockaway.info",
+        "4everproxy.com", "plainproxies.com", "filterbypass.me", "hide.me",
+        "hideme.be", "hide.mn", "proxynova.com", "spys.one", "vpnbook.com", "vpnbook.net",
+        "unblockit.ch", "unblockweb.co", "unblockall.org", "unblocksite.org",
+        "megaproxy.com", "proxify.com", "proxyorb.com", "proxyscrape.com",
+        "rammerhead.org", "ultraviolet.network", "holy-unblocker.org", "holyubofficial.net",
+        "shuttleproxy.com", "shuttleproxy.net", "shuttle.rip",
+        "dogeproxy.com", "dogeunblocker.com", "interstellar.one", "interstellarproxy.com",
+        "emeraldproxy.com", "abyssproxy.com", "titaniumnetwork.org", "nebulaproxy.io",
+        "incognitoproxy.com", "shadowbrowser.net", "alloyproxy.com", "hypertabs.cc",
+        "ludicrous.icu", "stealthy.co", "sslsecureproxy.com"
     )
 
     private val EXACT_ADULT_LABEL_TOKENS = setOf(
@@ -243,7 +307,8 @@ object DnsPacketHelper {
         blockExplicitAdult: Boolean = true,
         blockGambling: Boolean = true,
         whitelistedDomains: Set<String> = emptySet(),
-        blockDohBypass: Boolean = blockExplicitAdult
+        blockDohBypass: Boolean = blockExplicitAdult,
+        blockProxies: Boolean = blockExplicitAdult
     ): String? {
         return matchesBlockedDomainDetailed(
             rawDomain = rawDomain,
@@ -252,7 +317,8 @@ object DnsPacketHelper {
             blockExplicitAdult = blockExplicitAdult,
             blockGambling = blockGambling,
             whitelistedDomains = whitelistedDomains,
-            blockDohBypass = blockDohBypass
+            blockDohBypass = blockDohBypass,
+            blockProxies = blockProxies
         )?.reason
     }
 
@@ -263,7 +329,8 @@ object DnsPacketHelper {
         blockExplicitAdult: Boolean = true,
         blockGambling: Boolean = true,
         whitelistedDomains: Set<String> = emptySet(),
-        blockDohBypass: Boolean = blockExplicitAdult
+        blockDohBypass: Boolean = blockExplicitAdult,
+        blockProxies: Boolean = blockExplicitAdult
     ): BlockedDomainMatch? {
         val domain = rawDomain.trim().trimEnd('.').lowercase(Locale.US)
         if (domain.isBlank()) return null
@@ -307,6 +374,11 @@ object DnsPacketHelper {
                     )
                 }
             }
+        }
+
+        if (blockProxies) {
+            val proxyMatch = matchProxyBypass(domain)
+            if (proxyMatch != null) return proxyMatch
         }
 
         if (blockExplicitAdult) {
@@ -359,6 +431,51 @@ object DnsPacketHelper {
             }
         }
 
+        return null
+    }
+
+    private fun matchProxyBypass(domain: String): BlockedDomainMatch? {
+        val tld = domain.substringAfterLast('.', "")
+        if (tld == "edu" || tld == "gov") return null
+        if (SAFE_PROXY_EXEMPT_ROOTS.any { isDomainOrSubdomain(domain, it) }) return null
+
+        for (proxyHost in BUILTIN_PROXY_DOMAINS) {
+            if (isDomainOrSubdomain(domain, proxyHost)) {
+                return BlockedDomainMatch(
+                    category = "PROXY_BYPASS",
+                    reason = "Safe DNS Proxy Block ($proxyHost)",
+                    matchedRule = proxyHost
+                )
+            }
+        }
+
+        val compact = domain.replace("-", "").replace("_", "")
+        val hitBrand = PROXY_HEURISTIC_SUBSTRINGS.firstOrNull {
+            val clean = it.replace("-", "")
+            compact.contains(clean)
+        }
+        if (hitBrand != null) {
+            return BlockedDomainMatch(
+                category = "PROXY_BYPASS",
+                reason = "Safe DNS Proxy Mirror ($hitBrand)",
+                matchedRule = hitBrand
+            )
+        }
+
+        val isRiskySuffix = RISKY_PROXY_TLDS_OR_SUFFIXES.any { suffix ->
+            domain == suffix || domain.endsWith(".$suffix")
+        }
+        if (isRiskySuffix) {
+            val labels = domain.split('.', '-', '_')
+            val riskyToken = labels.firstOrNull { it == "proxy" || it == "proxies" || it == "unblock" || it == "bypass" }
+            if (riskyToken != null) {
+                return BlockedDomainMatch(
+                    category = "PROXY_BYPASS",
+                    reason = "Safe DNS Proxy Heuristic ($riskyToken)",
+                    matchedRule = "$riskyToken.$tld"
+                )
+            }
+        }
         return null
     }
 

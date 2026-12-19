@@ -15,13 +15,17 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.example.core.models.SystemPackageExemptions
 import com.example.core.update.SakeAuraDownloader
+import com.example.core.update.SakeAuraReleaseInfo
 import com.example.di.AegisContainer
 import com.example.monitoring.accessibility.AegisAccessibilityService
 import com.example.security.bridge.SakeAuraPolicyProvider
+import com.example.services.dns.DnsPacketHelper
+import com.example.services.dns.NetworkBypassDetector
 import com.example.timeblocker.TimeBlockerRepository
 import com.example.timeblocker.data.TimeBlockerDatabase
 import com.example.ui.dashboard.DashboardScreen
 import com.example.ui.theme.AegisShieldTheme
+import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import org.json.JSONArray
@@ -235,5 +239,153 @@ class SakeAuraAndExemptionTest {
         composeRule.onNodeWithTag("home_safe_browser_open_button").assertTextContains("DOWNLOAD")
         composeRule.onNodeWithTag("home_safe_browser_open_button").performClick()
         assertTrue(actionInvoked)
+    }
+
+    @Test
+    fun `dns packet helper blocks proxy and doh bypass domains while allowing legitimate sites`() {
+        val blockedDomains = listOf(
+            "fastproxy.win",
+            "sub.fastproxy.win",
+            "proxy.gd",
+            "my-unblock.xyz",
+            "use-application-dns.net",
+            "mask.icloud.com"
+        )
+        blockedDomains.forEach { domain ->
+            val match = DnsPacketHelper.matchesBlockedDomainDetailed(
+                rawDomain = domain,
+                blockExplicitAdult = true,
+                blockGambling = true,
+                blockDohBypass = true,
+                blockProxies = true
+            )
+            assertNotNull("Expected DNS blocker to catch $domain", match)
+        }
+
+        val allowedDomains = listOf(
+            "en.wikipedia.org",
+            "github.com",
+            "google.com",
+            "mit.edu"
+        )
+        allowedDomains.forEach { domain ->
+            val match = DnsPacketHelper.matchesBlockedDomainDetailed(
+                rawDomain = domain,
+                blockExplicitAdult = true,
+                blockGambling = true,
+                blockDohBypass = true,
+                blockProxies = true
+            )
+            assertTrue("Expected DNS blocker to allow $domain, but got $match", match == null)
+        }
+    }
+
+    @Test
+    fun `sakeaura update availability detects newer release and clears when up to date`() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        try {
+            assertTrue(SakeAuraDownloader.isNewerVersion("1.2.0", "v1.3.0"))
+            assertTrue(SakeAuraDownloader.isNewerVersion("1.2.0", "2.0.0"))
+            assertFalse(SakeAuraDownloader.isNewerVersion("1.3.0", "v1.3.0"))
+            assertFalse(SakeAuraDownloader.isNewerVersion("2.0.0", "v1.9.9"))
+
+            val release = SakeAuraReleaseInfo(
+                versionTag = "v1.5.0",
+                apkDownloadUrl = "https://github.com/Ahsantcr/sakeAura/releases/download/v1.5.0/SakeAura-release.apk",
+                releaseUrl = "https://github.com/Ahsantcr/sakeAura/releases/tag/v1.5.0",
+                apkSizeBytes = 25_000_000L,
+                expectedSha256 = null
+            )
+
+            SakeAuraDownloader.evaluateUpdateAvailability("1.4.0", release)
+            assertTrue(SakeAuraDownloader.updateAvailable.value)
+            assertEquals("1.5.0", SakeAuraDownloader.availableUpdateVersion.value)
+
+            SakeAuraDownloader.evaluateUpdateAvailability("1.5.0", release)
+            assertFalse(SakeAuraDownloader.updateAvailable.value)
+            assertEquals(null, SakeAuraDownloader.availableUpdateVersion.value)
+        } finally {
+            SakeAuraDownloader.refreshInstallStatus(context)
+        }
+    }
+
+    @Test
+    fun `purge legacy browser artifacts deletes old prefs and cache directories`() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val prefs = context.getSharedPreferences("aegis_shield_prefs", Context.MODE_PRIVATE)
+        prefs.edit()
+            .putBoolean("key_full_browser_installed", true)
+            .putString("key_browser_home_url", "https://example.com")
+            .commit()
+
+        val offlineDir = File(context.filesDir, "sakeaura_offline_cache").apply {
+            mkdirs()
+            File(this, "stale.html").writeText("old")
+        }
+        val chromeDir = File(context.cacheDir, "chrome_component_cache").apply {
+            mkdirs()
+            File(this, "old.bin").writeText("old")
+        }
+
+        val container = AegisContainer(context)
+        val removed = container.preferences.purgeLegacyBrowserArtifacts(context)
+
+        assertTrue("Expected removed legacy artifact count >= 4, got $removed", removed >= 4)
+        assertFalse(prefs.contains("key_full_browser_installed"))
+        assertFalse(prefs.contains("key_browser_home_url"))
+        assertFalse(offlineDir.exists())
+        assertFalse(chromeDir.exists())
+    }
+
+    @Test
+    fun `network bypass detector flags custom private dns and competing vpn while allowing safe dns`() {
+        val safeOpportunistic = NetworkBypassDetector.evaluateBypassStatus(
+            privateDnsMode = "opportunistic",
+            privateDnsSpecifier = null,
+            hasSystemVpnTransport = true,
+            isSafeDnsTunnelActive = true
+        )
+        assertFalse(safeOpportunistic.hasActiveBypass)
+
+        val safeFamilyHost = NetworkBypassDetector.evaluateBypassStatus(
+            privateDnsMode = "hostname",
+            privateDnsSpecifier = "family.cloudflare-dns.com",
+            hasSystemVpnTransport = false,
+            isSafeDnsTunnelActive = false
+        )
+        assertFalse(safeFamilyHost.isPrivateDnsBypassing)
+        assertFalse(safeFamilyHost.hasActiveBypass)
+
+        val customBypass = NetworkBypassDetector.evaluateBypassStatus(
+            privateDnsMode = "hostname",
+            privateDnsSpecifier = "dns.google",
+            hasSystemVpnTransport = false,
+            isSafeDnsTunnelActive = false
+        )
+        assertTrue(customBypass.isPrivateDnsBypassing)
+        assertTrue(customBypass.hasActiveBypass)
+
+        val competingVpn = NetworkBypassDetector.evaluateBypassStatus(
+            privateDnsMode = "off",
+            privateDnsSpecifier = null,
+            hasSystemVpnTransport = true,
+            isSafeDnsTunnelActive = false
+        )
+        assertTrue(competingVpn.isExternalVpnActive)
+        assertTrue(competingVpn.hasActiveBypass)
+    }
+
+    @Test
+    fun `accessibility guard catches proxy mirrors and incognito tabs without false positives`() {
+        assertNotNull(AegisAccessibilityService.detectExplicitBrowserUrl("https://fastproxy.win/browse"))
+        assertNotNull(AegisAccessibilityService.detectExplicitBrowserUrl("proxy.gd"))
+        assertNotNull(AegisAccessibilityService.detectExplicitBrowserUrl("https://www.croxyproxy.com"))
+        assertNotNull(AegisAccessibilityService.detectExplicitBrowserUrl("https://blockaway.net"))
+        assertEquals(null, AegisAccessibilityService.detectExplicitBrowserUrl("https://en.wikipedia.org/wiki/Portrait"))
+
+        assertTrue(AegisAccessibilityService.isIncognitoSessionText("New Incognito tab"))
+        assertTrue(AegisAccessibilityService.isIncognitoSessionText("InPrivate browsing"))
+        assertTrue(AegisAccessibilityService.isIncognitoSessionText("Private browsing"))
+        assertFalse(AegisAccessibilityService.isIncognitoSessionText("github.com/android"))
     }
 }

@@ -51,7 +51,10 @@ class TimeBlockerRepository(
     private val persistenceMutex = Mutex()
     private val scope = CoroutineScope(SupervisorJob() + ioDispatcher)
 
+    @Volatile
     private var initialized = false
+    @Volatile
+    private var cachedHasRestrictedApps = false
     private val recordsByPackage = linkedMapOf<String, TimeBlockedAppEntity>()
     private var meta: TimeBlockerMetaEntity = TimeBlockerMetaEntity()
 
@@ -137,9 +140,11 @@ class TimeBlockerRepository(
     }
 
     private fun publishRestrictedAppsLocked() {
-        _restrictedApps.value = recordsByPackage.values
+        val restricted = recordsByPackage.values
             .filter { it.isRestricted }
             .sortedBy { it.packageName }
+        cachedHasRestrictedApps = restricted.isNotEmpty()
+        _restrictedApps.value = restricted
     }
 
     private fun scheduleEntityPersist(entity: TimeBlockedAppEntity, currentMeta: TimeBlockerMetaEntity) {
@@ -323,9 +328,10 @@ class TimeBlockerRepository(
     }
 
     fun hasAnyRestrictedApps(): Boolean {
+        if (initialized) return cachedHasRestrictedApps
         synchronized(stateLock) {
             ensureInitializedLocked()
-            return recordsByPackage.values.any { it.isRestricted }
+            return cachedHasRestrictedApps
         }
     }
 

@@ -10,7 +10,6 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.test.core.app.ApplicationProvider
 import com.example.data.preferences.AegisPreferences
-import com.example.data.preferences.BrowserSearchEngine
 import com.example.di.AegisContainer
 import com.example.ui.components.createSafeBrowserBrandBitmap
 import com.example.ui.settings.SettingsScreen
@@ -73,23 +72,17 @@ class ChromeBrowserReplacementAndAppLockerTest {
         assertFalse(prefs.isPackageLockedByAppLocker(targetPkg, nowRealtimeMs = 5 * 60_000L))
         assertTrue(prefs.isPackageLockedByAppLocker(targetPkg, nowRealtimeMs = 20 * 60_000L))
 
-        // Policy JSON export/restore preserves App Locker and Browser search engine settings
-        prefs.setBrowserSearchEngine(BrowserSearchEngine.DUCKDUCKGO)
-        prefs.setBrowserAdBlockEnabled(false)
+        // Policy JSON export/restore preserves App Locker settings
         val backupJson = prefs.exportPolicyJson()
 
         prefs.setAppLockerEnabled(false)
         prefs.setLockedAppPackages(emptySet())
         prefs.setAppLockerRelockMinutes(0)
-        prefs.setBrowserSearchEngine(BrowserSearchEngine.GOOGLE_SAFE)
-        prefs.setBrowserAdBlockEnabled(true)
 
         assertTrue(prefs.restorePolicyJson(backupJson))
         assertTrue(prefs.appLockerEnabled.value)
         assertTrue(prefs.lockedAppPackages.value.contains(targetPkg))
         assertEquals(15, prefs.appLockerRelockMinutes.value)
-        assertEquals(BrowserSearchEngine.DUCKDUCKGO, prefs.browserSearchEngine.value)
-        assertFalse(prefs.browserAdBlockEnabled.value)
     }
 
     @Test

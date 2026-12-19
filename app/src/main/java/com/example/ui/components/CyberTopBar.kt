@@ -194,7 +194,7 @@ fun CyberTopBar(
 @Composable
 private fun AnimatedTopBarShieldIcon() {
     val infiniteTransition = rememberInfiniteTransition(label = "TopBarShieldAnim")
-    val ringRotation by infiniteTransition.animateFloat(
+    val ringRotationState = infiniteTransition.animateFloat(
         initialValue = 0f,
         targetValue = 360f,
         animationSpec = infiniteRepeatable(
@@ -203,7 +203,7 @@ private fun AnimatedTopBarShieldIcon() {
         ),
         label = "TopBarRingRotation"
     )
-    val pulseScale by infiniteTransition.animateFloat(
+    val pulseScaleState = infiniteTransition.animateFloat(
         initialValue = 0.95f,
         targetValue = 1.05f,
         animationSpec = infiniteRepeatable(
@@ -217,13 +217,14 @@ private fun AnimatedTopBarShieldIcon() {
         modifier = Modifier
             .size(36.dp)
             .graphicsLayer {
-                scaleX = pulseScale
-                scaleY = pulseScale
+                val p = pulseScaleState.value
+                scaleX = p
+                scaleY = p
             },
         contentAlignment = Alignment.Center
     ) {
         Canvas(modifier = Modifier.size(36.dp)) {
-            rotate(degrees = ringRotation) {
+            rotate(degrees = ringRotationState.value) {
                 drawCircle(
                     brush = Brush.sweepGradient(
                         colors = listOf(

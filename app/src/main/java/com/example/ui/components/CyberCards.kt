@@ -298,7 +298,7 @@ fun Modifier.vipAnimatedCorners(
     strokeWidth: Dp = 2.dp
 ): Modifier {
     val transition = rememberInfiniteTransition(label = "VipCornerMotion")
-    val pulse by transition.animateFloat(
+    val pulseState = transition.animateFloat(
         initialValue = 0.45f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
@@ -307,7 +307,7 @@ fun Modifier.vipAnimatedCorners(
         ),
         label = "VipCornerPulse"
     )
-    val sweepShift by transition.animateFloat(
+    val sweepShiftState = transition.animateFloat(
         initialValue = 0f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
@@ -319,6 +319,8 @@ fun Modifier.vipAnimatedCorners(
 
     return this.drawWithContent {
         drawContent()
+        val pulse = pulseState.value
+        val sweepShift = sweepShiftState.value
         val w = size.width
         val h = size.height
         val r = cornerRadius.toPx().coerceAtMost(minOf(w, h) * 0.42f)

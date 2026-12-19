@@ -190,7 +190,8 @@ class AegisSafeDnsVpnService : VpnService() {
                     blockExplicitAdult = prefs.blockExplicitAdult.value,
                     blockGambling = prefs.blockGamblingKeywords.value,
                     whitelistedDomains = emptySet(),
-                    blockDohBypass = true
+                    blockDohBypass = true,
+                    blockProxies = true
                 ) ?: packMatch?.let {
                     BlockedDomainMatch(
                         category = it.title,
@@ -241,13 +242,20 @@ class AegisSafeDnsVpnService : VpnService() {
         }
     }
 
-    private fun forwardToUpstreamDns(
-        query: ParsedDnsQuery,
-        tunOutput: FileOutputStream,
-        writeLock: Any
-    ) {
+    @Volatile
+    private var cachedResolverPair: Pair<String, String>? = null
+    @Volatile
+    private var cachedResolverList: List<String> = emptyList()
+    private val resolverAddressCache = java.util.concurrent.ConcurrentHashMap<String, InetAddress>()
+
+    private fun getOrderedResolvers(): List<String> {
         val selectedProvider = container.preferences.safeDnsProvider.value
-        val resolverList = listOf(
+        val key = selectedProvider.primaryIp to selectedProvider.secondaryIp
+        val existing = cachedResolverList
+        if (cachedResolverPair == key && existing.isNotEmpty()) {
+            return existing
+        }
+        val built = listOf(
             selectedProvider.primaryIp,
             selectedProvider.secondaryIp,
             "185.228.168.168",
@@ -256,6 +264,17 @@ class AegisSafeDnsVpnService : VpnService() {
             "76.76.2.4",
             "1.1.1.3"
         ).distinct()
+        cachedResolverPair = key
+        cachedResolverList = built
+        return built
+    }
+
+    private fun forwardToUpstreamDns(
+        query: ParsedDnsQuery,
+        tunOutput: FileOutputStream,
+        writeLock: Any
+    ) {
+        val resolverList = getOrderedResolvers()
 
         for (resolverIp in resolverList) {
             var socket: DatagramSocket? = null
@@ -265,7 +284,9 @@ class AegisSafeDnsVpnService : VpnService() {
                     Log.w(TAG, "Failed to protect upstream DNS socket.")
                 }
                 socket.soTimeout = 2500
-                val upstreamAddr = InetAddress.getByName(resolverIp)
+                val upstreamAddr = resolverAddressCache.getOrPut(resolverIp) {
+                    InetAddress.getByName(resolverIp)
+                }
                 val outPacket = DatagramPacket(query.dnsPayload, query.dnsPayload.size, upstreamAddr, 53)
                 socket.send(outPacket)
 

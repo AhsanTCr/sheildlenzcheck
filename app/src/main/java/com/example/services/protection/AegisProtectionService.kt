@@ -251,17 +251,26 @@ class AegisProtectionService : Service() {
         }
 
         serviceScope.launch {
+            var lastSchedulerCheckMs = 0L
+            var lastUsageTickMs = SystemClock.elapsedRealtime()
             while (!isStopped) {
-                kotlinx.coroutines.delay(1000L)
-                ProfileAutoScheduler.evaluateAndApply(container.preferences)
-                if (isScreenInteractive && !container.preferences.isLockdownActive() && !container.preferences.maintenanceMode.value) {
+                val loopDelayMs = if (isScreenInteractive) 1000L else 10_000L
+                kotlinx.coroutines.delay(loopDelayMs)
+                val nowElapsed = SystemClock.elapsedRealtime()
+                if (nowElapsed - lastSchedulerCheckMs >= 15_000L) {
+                    lastSchedulerCheckMs = nowElapsed
+                    ProfileAutoScheduler.evaluateAndApply(container.preferences)
+                }
+                val elapsedSec = ((nowElapsed - lastUsageTickMs) / 1000L).toInt().coerceIn(0, 15)
+                lastUsageTickMs = nowElapsed
+                if (isScreenInteractive && elapsedSec > 0 && !container.preferences.isLockdownActive() && !container.preferences.maintenanceMode.value) {
                     val activePkg = resolveTrackedForegroundPackage()
                     val prefs = container.preferences
                     if (!activePkg.isNullOrBlank() &&
                         !isZeroCostSkipPackage(activePkg, packageName) &&
                         !prefs.isPackageWhitelisted(activePkg)
                     ) {
-                        prefs.recordAppUsageSeconds(activePkg, 1)
+                        prefs.recordAppUsageSeconds(activePkg, elapsedSec)
                         if (prefs.isWithinBedtimeLockWindow()) {
                             AegisAccessibilityService.performEmergencyHomeAction()
                             overlayController.showUsageOrBedtimeOverlay(

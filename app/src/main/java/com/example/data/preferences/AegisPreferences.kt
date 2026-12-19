@@ -132,54 +132,6 @@ enum class QuickTileMode(
     }
 }
 
-enum class BrowserSearchEngine(
-    val id: String,
-    val displayName: String,
-    val homeUrl: String,
-    val searchUrlTemplate: String
-) {
-    GOOGLE_SAFE(
-        id = "google",
-        displayName = "Google Safe",
-        homeUrl = "https://www.google.com/?safe=active",
-        searchUrlTemplate = "https://www.google.com/search?q=%s&safe=active"
-    ),
-    DUCKDUCKGO(
-        id = "ddg",
-        displayName = "DuckDuckGo Safe",
-        homeUrl = "https://duckduckgo.com/?kp=1",
-        searchUrlTemplate = "https://duckduckgo.com/?q=%s&kp=1"
-    ),
-    BING_STRICT(
-        id = "bing",
-        displayName = "Bing Strict",
-        homeUrl = "https://www.bing.com/?adlt=strict",
-        searchUrlTemplate = "https://www.bing.com/search?q=%s&adlt=strict"
-    ),
-    BRAVE_SEARCH(
-        id = "brave",
-        displayName = "Brave Safe",
-        homeUrl = "https://search.brave.com/",
-        searchUrlTemplate = "https://search.brave.com/search?q=%s&safesearch=strict"
-    ),
-    STARTPAGE(
-        id = "startpage",
-        displayName = "Startpage",
-        homeUrl = "https://www.startpage.com/",
-        searchUrlTemplate = "https://www.startpage.com/do/search?q=%s&prf=safe"
-    );
-
-    fun buildSearchUrl(query: String): String {
-        val encoded = android.net.Uri.encode(query.trim())
-        return searchUrlTemplate.replace("%s", encoded)
-    }
-
-    companion object {
-        fun fromId(id: String?): BrowserSearchEngine =
-            entries.firstOrNull { it.id.equals(id, ignoreCase = true) } ?: GOOGLE_SAFE
-    }
-}
-
 enum class SafeDnsProvider(
     val id: String,
     val displayName: String,
@@ -806,128 +758,6 @@ class AegisPreferences(context: Context) {
         QuickTileMode.fromId(prefs.getString(KEY_QUICK_TILE_MODE, QuickTileMode.SAFE_DNS.id))
     )
     val quickTileMode: StateFlow<QuickTileMode> = _quickTileMode.asStateFlow()
-
-    // VIP Safe Browser (Light Quick Mode -> Full Chrome Replacement Engine)
-    private val _fullBrowserEngineInstalled = MutableStateFlow(
-        prefs.getBoolean(KEY_FULL_BROWSER_INSTALLED, false)
-    )
-    val fullBrowserEngineInstalled: StateFlow<Boolean> = _fullBrowserEngineInstalled.asStateFlow()
-
-    private val _browserDesktopModeDefault = MutableStateFlow(
-        prefs.getBoolean(KEY_BROWSER_DESKTOP_DEFAULT, false)
-    )
-    val browserDesktopModeDefault: StateFlow<Boolean> = _browserDesktopModeDefault.asStateFlow()
-
-    private val _browserBookmarksJson = MutableStateFlow(
-        prefs.getString(KEY_BROWSER_BOOKMARKS_JSON, "") ?: ""
-    )
-    val browserBookmarksJson: StateFlow<String> = _browserBookmarksJson.asStateFlow()
-
-    private val _browserHistoryJson = MutableStateFlow(
-        prefs.getString(KEY_BROWSER_HISTORY_JSON, "") ?: ""
-    )
-    val browserHistoryJson: StateFlow<String> = _browserHistoryJson.asStateFlow()
-
-    private val _browserDownloadsJson = MutableStateFlow(
-        prefs.getString(KEY_BROWSER_DOWNLOADS_JSON, "") ?: ""
-    )
-    val browserDownloadsJson: StateFlow<String> = _browserDownloadsJson.asStateFlow()
-
-    private val _chromeImportedFileCount = MutableStateFlow(
-        prefs.getInt(KEY_CHROME_IMPORTED_FILE_COUNT, 0).coerceAtLeast(0)
-    )
-    val chromeImportedFileCount: StateFlow<Int> = _chromeImportedFileCount.asStateFlow()
-
-    private val _chromeComponentsAutoCached = MutableStateFlow(
-        prefs.getBoolean(KEY_CHROME_COMPONENTS_AUTO_CACHED, false)
-    )
-    val chromeComponentsAutoCached: StateFlow<Boolean> = _chromeComponentsAutoCached.asStateFlow()
-
-    private val _chromeCachedComponentCount = MutableStateFlow(
-        prefs.getInt(KEY_CHROME_CACHED_COMPONENT_COUNT, 0).coerceAtLeast(0)
-    )
-    val chromeCachedComponentCount: StateFlow<Int> = _chromeCachedComponentCount.asStateFlow()
-
-    private val _chromeComponentCacheTimestampMillis = MutableStateFlow(
-        prefs.getLong(KEY_CHROME_COMPONENT_CACHE_TS, 0L).coerceAtLeast(0L)
-    )
-    val chromeComponentCacheTimestampMillis: StateFlow<Long> = _chromeComponentCacheTimestampMillis.asStateFlow()
-
-    // Full Chrome-Alternative Browser Settings & Per-Site Permissions
-    private val _browserSearchEngine = MutableStateFlow(
-        BrowserSearchEngine.fromId(prefs.getString(KEY_BROWSER_SEARCH_ENGINE, BrowserSearchEngine.GOOGLE_SAFE.id))
-    )
-    val browserSearchEngine: StateFlow<BrowserSearchEngine> = _browserSearchEngine.asStateFlow()
-
-    private val _browserAdBlockEnabled = MutableStateFlow(
-        prefs.getBoolean(KEY_BROWSER_AD_BLOCK, true)
-    )
-    val browserAdBlockEnabled: StateFlow<Boolean> = _browserAdBlockEnabled.asStateFlow()
-
-    private val _browserPopupsBlocked = MutableStateFlow(
-        prefs.getBoolean(KEY_BROWSER_POPUPS_BLOCKED, true)
-    )
-    val browserPopupsBlocked: StateFlow<Boolean> = _browserPopupsBlocked.asStateFlow()
-
-    private val _browserJavaScriptEnabled = MutableStateFlow(
-        prefs.getBoolean(KEY_BROWSER_JS_ENABLED, true)
-    )
-    val browserJavaScriptEnabled: StateFlow<Boolean> = _browserJavaScriptEnabled.asStateFlow()
-
-    private val _browserHomeUrl = MutableStateFlow(
-        prefs.getString(KEY_BROWSER_HOME_URL, "") ?: ""
-    )
-    val browserHomeUrl: StateFlow<String> = _browserHomeUrl.asStateFlow()
-
-    private val _browserSitePermissionsJson = MutableStateFlow(
-        prefs.getString(KEY_BROWSER_SITE_PERMS_JSON, "") ?: ""
-    )
-    val browserSitePermissionsJson: StateFlow<String> = _browserSitePermissionsJson.asStateFlow()
-
-    private val _browserPinPromptShown = MutableStateFlow(
-        prefs.getBoolean(KEY_BROWSER_PIN_PROMPT_SHOWN, false)
-    )
-    val browserPinPromptShown: StateFlow<Boolean> = _browserPinPromptShown.asStateFlow()
-
-    private val _browserOpenTabsJson = MutableStateFlow(
-        prefs.getString(KEY_BROWSER_OPEN_TABS_JSON, "") ?: ""
-    )
-    val browserOpenTabsJson: StateFlow<String> = _browserOpenTabsJson.asStateFlow()
-
-    private val _browserActiveTabId = MutableStateFlow(
-        prefs.getString(KEY_BROWSER_ACTIVE_TAB_ID, "") ?: ""
-    )
-    val browserActiveTabId: StateFlow<String> = _browserActiveTabId.asStateFlow()
-
-    private val _browserPreloadedSitesJson = MutableStateFlow(
-        prefs.getString(KEY_BROWSER_PRELOADED_SITES_JSON, "") ?: ""
-    )
-    val browserPreloadedSitesJson: StateFlow<String> = _browserPreloadedSitesJson.asStateFlow()
-
-    private val _browserPreloadAutoSync = MutableStateFlow(
-        prefs.getBoolean(KEY_BROWSER_PRELOAD_AUTO_SYNC, true)
-    )
-    val browserPreloadAutoSync: StateFlow<Boolean> = _browserPreloadAutoSync.asStateFlow()
-
-    private val _browserVisitedScreensJson = MutableStateFlow(
-        prefs.getString(KEY_BROWSER_VISITED_SCREENS_JSON, "") ?: ""
-    )
-    val browserVisitedScreensJson: StateFlow<String> = _browserVisitedScreensJson.asStateFlow()
-
-    private val _browserSpaCacheRepairVersion = MutableStateFlow(
-        prefs.getInt(KEY_BROWSER_SPA_CACHE_REPAIR_VERSION, 0)
-    )
-    val browserSpaCacheRepairVersion: StateFlow<Int> = _browserSpaCacheRepairVersion.asStateFlow()
-
-    private val _browserLauncherAliasEnabled = MutableStateFlow(
-        prefs.getBoolean(KEY_BROWSER_LAUNCHER_ALIAS_ENABLED, false)
-    )
-    val browserLauncherAliasEnabled: StateFlow<Boolean> = _browserLauncherAliasEnabled.asStateFlow()
-
-    private val _chromeImportTreeUri = MutableStateFlow(
-        prefs.getString(KEY_CHROME_IMPORT_TREE_URI, "") ?: ""
-    )
-    val chromeImportTreeUri: StateFlow<String> = _chromeImportTreeUri.asStateFlow()
 
     // Individual App Locker Gated by Guardian PIN
     private val _appLockerEnabled = MutableStateFlow(
@@ -2333,131 +2163,36 @@ class AegisPreferences(context: Context) {
         prefs.edit().putString(KEY_QUICK_TILE_MODE, mode.id).apply()
         _quickTileMode.value = mode
     }
+    /**
+     * Deletes leftover built-in SakeAura browser preferences and offline cache directories.
+     */
+    fun purgeLegacyBrowserArtifacts(context: Context): Int {
+        var removedCount = 0
+        val editor = prefs.edit()
+        for (legacyKey in LEGACY_BROWSER_PREF_KEYS) {
+            if (prefs.contains(legacyKey)) {
+                editor.remove(legacyKey)
+                removedCount++
+            }
+        }
+        editor.apply()
 
-    // --- 11. Light-to-Full VIP Browser Engine & Chrome Import State ---
-
-    fun setFullBrowserEngineInstalled(installed: Boolean) {
-        prefs.edit().putBoolean(KEY_FULL_BROWSER_INSTALLED, installed).apply()
-        _fullBrowserEngineInstalled.value = installed
-    }
-
-    fun setBrowserDesktopModeDefault(enabled: Boolean) {
-        prefs.edit().putBoolean(KEY_BROWSER_DESKTOP_DEFAULT, enabled).apply()
-        _browserDesktopModeDefault.value = enabled
-    }
-
-    fun setBrowserBookmarksJson(json: String) {
-        prefs.edit().putString(KEY_BROWSER_BOOKMARKS_JSON, json).apply()
-        _browserBookmarksJson.value = json
-    }
-
-    fun setBrowserHistoryJson(json: String) {
-        prefs.edit().putString(KEY_BROWSER_HISTORY_JSON, json).apply()
-        _browserHistoryJson.value = json
-    }
-
-    fun setBrowserDownloadsJson(json: String) {
-        prefs.edit().putString(KEY_BROWSER_DOWNLOADS_JSON, json).apply()
-        _browserDownloadsJson.value = json
-    }
-
-    fun setChromeImportedFileCount(count: Int) {
-        val safe = count.coerceAtLeast(0)
-        prefs.edit().putInt(KEY_CHROME_IMPORTED_FILE_COUNT, safe).apply()
-        _chromeImportedFileCount.value = safe
-    }
-
-    fun setChromeComponentsAutoCached(cached: Boolean) {
-        prefs.edit().putBoolean(KEY_CHROME_COMPONENTS_AUTO_CACHED, cached).apply()
-        _chromeComponentsAutoCached.value = cached
-    }
-
-    fun setChromeCachedComponentCount(count: Int) {
-        val safe = count.coerceAtLeast(0)
-        prefs.edit().putInt(KEY_CHROME_CACHED_COMPONENT_COUNT, safe).apply()
-        _chromeCachedComponentCount.value = safe
-    }
-
-    fun setChromeComponentCacheTimestampMillis(timestampMillis: Long) {
-        val safe = timestampMillis.coerceAtLeast(0L)
-        prefs.edit().putLong(KEY_CHROME_COMPONENT_CACHE_TS, safe).apply()
-        _chromeComponentCacheTimestampMillis.value = safe
-    }
-
-    fun setBrowserSearchEngine(engine: BrowserSearchEngine) {
-        prefs.edit().putString(KEY_BROWSER_SEARCH_ENGINE, engine.id).apply()
-        _browserSearchEngine.value = engine
-    }
-
-    fun setBrowserAdBlockEnabled(enabled: Boolean) {
-        prefs.edit().putBoolean(KEY_BROWSER_AD_BLOCK, enabled).apply()
-        _browserAdBlockEnabled.value = enabled
-    }
-
-    fun setBrowserPopupsBlocked(blocked: Boolean) {
-        prefs.edit().putBoolean(KEY_BROWSER_POPUPS_BLOCKED, blocked).apply()
-        _browserPopupsBlocked.value = blocked
-    }
-
-    fun setBrowserJavaScriptEnabled(enabled: Boolean) {
-        prefs.edit().putBoolean(KEY_BROWSER_JS_ENABLED, enabled).apply()
-        _browserJavaScriptEnabled.value = enabled
-    }
-
-    fun setBrowserHomeUrl(url: String) {
-        val clean = url.trim().take(320)
-        prefs.edit().putString(KEY_BROWSER_HOME_URL, clean).apply()
-        _browserHomeUrl.value = clean
-    }
-
-    fun setBrowserSitePermissionsJson(json: String) {
-        prefs.edit().putString(KEY_BROWSER_SITE_PERMS_JSON, json).apply()
-        _browserSitePermissionsJson.value = json
-    }
-
-    fun setBrowserPinPromptShown(shown: Boolean) {
-        prefs.edit().putBoolean(KEY_BROWSER_PIN_PROMPT_SHOWN, shown).apply()
-        _browserPinPromptShown.value = shown
-    }
-
-    fun setBrowserOpenTabsSession(tabsJson: String, activeTabId: String) {
-        prefs.edit()
-            .putString(KEY_BROWSER_OPEN_TABS_JSON, tabsJson)
-            .putString(KEY_BROWSER_ACTIVE_TAB_ID, activeTabId)
-            .apply()
-        _browserOpenTabsJson.value = tabsJson
-        _browserActiveTabId.value = activeTabId
-    }
-
-    fun setBrowserPreloadedSitesJson(json: String) {
-        prefs.edit().putString(KEY_BROWSER_PRELOADED_SITES_JSON, json).apply()
-        _browserPreloadedSitesJson.value = json
-    }
-
-    fun setBrowserPreloadAutoSync(enabled: Boolean) {
-        prefs.edit().putBoolean(KEY_BROWSER_PRELOAD_AUTO_SYNC, enabled).apply()
-        _browserPreloadAutoSync.value = enabled
-    }
-
-    fun setBrowserVisitedScreensJson(json: String) {
-        prefs.edit().putString(KEY_BROWSER_VISITED_SCREENS_JSON, json).apply()
-        _browserVisitedScreensJson.value = json
-    }
-
-    fun setBrowserSpaCacheRepairVersion(version: Int) {
-        prefs.edit().putInt(KEY_BROWSER_SPA_CACHE_REPAIR_VERSION, version).apply()
-        _browserSpaCacheRepairVersion.value = version
-    }
-
-    fun setBrowserLauncherAliasEnabled(enabled: Boolean) {
-        prefs.edit().putBoolean(KEY_BROWSER_LAUNCHER_ALIAS_ENABLED, enabled).apply()
-        _browserLauncherAliasEnabled.value = enabled
-    }
-
-    fun setChromeImportTreeUri(uriString: String) {
-        val clean = uriString.trim()
-        prefs.edit().putString(KEY_CHROME_IMPORT_TREE_URI, clean).apply()
-        _chromeImportTreeUri.value = clean
+        val legacyDirs = listOf(
+            "sakeaura_offline_cache",
+            "chrome_component_cache",
+            "sakeaura_pdf_exports",
+            "browser_cache"
+        )
+        val roots = listOfNotNull(context.filesDir, context.cacheDir)
+        for (root in roots) {
+            for (name in legacyDirs) {
+                val target = java.io.File(root, name)
+                if (target.exists()) {
+                    if (target.deleteRecursively()) removedCount++
+                }
+            }
+        }
+        return removedCount
     }
 
     // --- 12. Individual App Locker (Guardian PIN Gated) ---
@@ -2599,18 +2334,6 @@ class AegisPreferences(context: Context) {
             put("scheduledTargetProfile", _scheduledTargetProfile.value.id)
             put("scheduledFallbackProfile", _scheduledFallbackProfile.value.id)
             put("quickTileMode", _quickTileMode.value.id)
-            put("fullBrowserEngineInstalled", _fullBrowserEngineInstalled.value)
-            put("chromeComponentsAutoCached", _chromeComponentsAutoCached.value)
-            put("chromeCachedComponentCount", _chromeCachedComponentCount.value)
-            put("browserSearchEngine", _browserSearchEngine.value.id)
-            put("browserAdBlockEnabled", _browserAdBlockEnabled.value)
-            put("browserPopupsBlocked", _browserPopupsBlocked.value)
-            put("browserJavaScriptEnabled", _browserJavaScriptEnabled.value)
-            put("browserHomeUrl", _browserHomeUrl.value)
-            put("browserPreloadedSitesJson", _browserPreloadedSitesJson.value)
-            put("browserPreloadAutoSync", _browserPreloadAutoSync.value)
-            put("browserLauncherAliasEnabled", _browserLauncherAliasEnabled.value)
-            put("browserSitePermissionsJson", _browserSitePermissionsJson.value)
             put("appLockerEnabled", _appLockerEnabled.value)
             put("appLockerRelockMinutes", _appLockerRelockMinutes.value)
             put("lockedAppPackages", JSONArray(_lockedAppPackages.value.toList()))
@@ -2763,42 +2486,6 @@ class AegisPreferences(context: Context) {
             val tileModeRaw = payload.optString("quickTileMode", "")
             if (tileModeRaw.isNotBlank()) {
                 setQuickTileMode(QuickTileMode.fromId(tileModeRaw))
-            }
-            if (payload.has("fullBrowserEngineInstalled")) {
-                setFullBrowserEngineInstalled(payload.optBoolean("fullBrowserEngineInstalled", false))
-            }
-            if (payload.has("chromeComponentsAutoCached")) {
-                setChromeComponentsAutoCached(payload.optBoolean("chromeComponentsAutoCached", false))
-            }
-            if (payload.has("chromeCachedComponentCount")) {
-                setChromeCachedComponentCount(payload.optInt("chromeCachedComponentCount", 0))
-            }
-            if (payload.has("browserSearchEngine")) {
-                setBrowserSearchEngine(BrowserSearchEngine.fromId(payload.optString("browserSearchEngine", "")))
-            }
-            if (payload.has("browserAdBlockEnabled")) {
-                setBrowserAdBlockEnabled(payload.optBoolean("browserAdBlockEnabled", true))
-            }
-            if (payload.has("browserPopupsBlocked")) {
-                setBrowserPopupsBlocked(payload.optBoolean("browserPopupsBlocked", true))
-            }
-            if (payload.has("browserJavaScriptEnabled")) {
-                setBrowserJavaScriptEnabled(payload.optBoolean("browserJavaScriptEnabled", true))
-            }
-            if (payload.has("browserHomeUrl")) {
-                setBrowserHomeUrl(payload.optString("browserHomeUrl", ""))
-            }
-            if (payload.has("browserPreloadedSitesJson")) {
-                setBrowserPreloadedSitesJson(payload.optString("browserPreloadedSitesJson", ""))
-            }
-            if (payload.has("browserPreloadAutoSync")) {
-                setBrowserPreloadAutoSync(payload.optBoolean("browserPreloadAutoSync", true))
-            }
-            if (payload.has("browserLauncherAliasEnabled")) {
-                setBrowserLauncherAliasEnabled(payload.optBoolean("browserLauncherAliasEnabled", false))
-            }
-            if (payload.has("browserSitePermissionsJson")) {
-                setBrowserSitePermissionsJson(payload.optString("browserSitePermissionsJson", ""))
             }
             if (payload.has("appLockerEnabled")) {
                 setAppLockerEnabled(payload.optBoolean("appLockerEnabled", false))
@@ -3978,30 +3665,32 @@ class AegisPreferences(context: Context) {
         private const val KEY_SCHEDULED_FALLBACK_PROFILE = "key_scheduled_fallback_profile"
         private const val KEY_LAST_AUTO_SWITCH_SLOT = "key_last_auto_switch_slot"
         private const val KEY_QUICK_TILE_MODE = "key_quick_tile_mode"
-        private const val KEY_FULL_BROWSER_INSTALLED = "key_full_browser_installed"
-        private const val KEY_BROWSER_DESKTOP_DEFAULT = "key_browser_desktop_default"
-        private const val KEY_BROWSER_BOOKMARKS_JSON = "key_browser_bookmarks_json"
-        private const val KEY_BROWSER_HISTORY_JSON = "key_browser_history_json"
-        private const val KEY_BROWSER_DOWNLOADS_JSON = "key_browser_downloads_json"
-        private const val KEY_CHROME_IMPORTED_FILE_COUNT = "key_chrome_imported_file_count"
-        private const val KEY_CHROME_COMPONENTS_AUTO_CACHED = "key_chrome_components_auto_cached"
-        private const val KEY_CHROME_CACHED_COMPONENT_COUNT = "key_chrome_cached_component_count"
-        private const val KEY_CHROME_COMPONENT_CACHE_TS = "key_chrome_component_cache_ts"
-        private const val KEY_BROWSER_SEARCH_ENGINE = "key_browser_search_engine"
-        private const val KEY_BROWSER_AD_BLOCK = "key_browser_ad_block"
-        private const val KEY_BROWSER_POPUPS_BLOCKED = "key_browser_popups_blocked"
-        private const val KEY_BROWSER_JS_ENABLED = "key_browser_js_enabled"
-        private const val KEY_BROWSER_HOME_URL = "key_browser_home_url"
-        private const val KEY_BROWSER_SITE_PERMS_JSON = "key_browser_site_perms_json"
-        private const val KEY_BROWSER_PIN_PROMPT_SHOWN = "key_browser_pin_prompt_shown"
-        private const val KEY_BROWSER_OPEN_TABS_JSON = "key_browser_open_tabs_json"
-        private const val KEY_BROWSER_ACTIVE_TAB_ID = "key_browser_active_tab_id"
-        private const val KEY_BROWSER_PRELOADED_SITES_JSON = "key_browser_preloaded_sites_json"
-        private const val KEY_BROWSER_PRELOAD_AUTO_SYNC = "key_browser_preload_auto_sync"
-        private const val KEY_BROWSER_VISITED_SCREENS_JSON = "key_browser_visited_screens_json"
-        private const val KEY_BROWSER_SPA_CACHE_REPAIR_VERSION = "key_browser_spa_cache_repair_version"
-        private const val KEY_BROWSER_LAUNCHER_ALIAS_ENABLED = "key_browser_launcher_alias_enabled"
-        private const val KEY_CHROME_IMPORT_TREE_URI = "key_chrome_import_tree_uri"
+        private val LEGACY_BROWSER_PREF_KEYS = listOf(
+            "key_full_browser_installed",
+            "key_browser_desktop_default",
+            "key_browser_bookmarks_json",
+            "key_browser_history_json",
+            "key_browser_downloads_json",
+            "key_chrome_imported_file_count",
+            "key_chrome_components_auto_cached",
+            "key_chrome_cached_component_count",
+            "key_chrome_component_cache_ts",
+            "key_browser_search_engine",
+            "key_browser_ad_block",
+            "key_browser_popups_blocked",
+            "key_browser_js_enabled",
+            "key_browser_home_url",
+            "key_browser_site_perms_json",
+            "key_browser_pin_prompt_shown",
+            "key_browser_open_tabs_json",
+            "key_browser_active_tab_id",
+            "key_browser_preloaded_sites_json",
+            "key_browser_preload_auto_sync",
+            "key_browser_visited_screens_json",
+            "key_browser_spa_cache_repair_version",
+            "key_browser_launcher_alias_enabled",
+            "key_chrome_import_tree_uri"
+        )
         private const val KEY_APP_LOCKER_ENABLED = "key_app_locker_enabled"
         private const val KEY_LOCKED_APP_PACKAGES = "key_locked_app_packages"
         private const val KEY_APP_LOCKER_RELOCK_MINUTES = "key_app_locker_relock_minutes"

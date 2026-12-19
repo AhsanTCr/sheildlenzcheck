@@ -45,6 +45,8 @@ class AegisAccessibilityService : AccessibilityService() {
     private var lastScrollCountTimeMs: Long = 0L
     private var lastReelsScanTimeMs: Long = 0L
     private var lastDetoxOrScrollLockTimeMs: Long = 0L
+    private var lastIncognitoNoticeTimeMs: Long = 0L
+    private val appLabelCache = android.util.LruCache<String, String>(64)
     private val studyLockedPackagesThisSession = java.util.Collections.synchronizedSet(mutableSetOf<String>())
     @Volatile
     private var activeSoftWarningPkg: String? = null
@@ -697,7 +699,24 @@ class AegisAccessibilityService : AccessibilityService() {
             blockGamblingKeywords = prefs.blockGamblingKeywords.value,
             smartSafeSearchEnabled = prefs.smartSafeSearchEnabled.value,
             safeSearchPacks = prefs.safeSearchPacks.value
-        ) ?: return
+        )
+        if (matchedReason == null) {
+            if (isIncognitoSessionText(candidate) && nowUptime - lastIncognitoNoticeTimeMs > 60_000L) {
+                lastIncognitoNoticeTimeMs = nowUptime
+                runCatching {
+                    container.blockedDnsLogRepository.recordBlockedQuery(
+                        domain = "${getAppLabel(browserPkg)} • Private Tab",
+                        reasonCategory = "Incognito Guard",
+                        matchedRule = if (prefs.strictEverything.value) "Private session blocked in Strict Mode" else "Private browsing detected"
+                    )
+                }
+                if (prefs.strictEverything.value) {
+                    lastBrowserBlockTimeMs = nowUptime
+                    triggerBrowserLockdown(browserPkg, "Incognito / Private browsing is blocked in Strict Everything Mode.")
+                }
+            }
+            return
+        }
         if (nowUptime - lastBrowserBlockTimeMs < 1500L) return
         lastBrowserBlockTimeMs = nowUptime
 
@@ -708,6 +727,8 @@ class AegisAccessibilityService : AccessibilityService() {
             val category = when {
                 matchedReason.startsWith("Smart Safe Search") || matchedReason.contains("search", ignoreCase = true) ->
                     BlockedDnsLogRepository.CATEGORY_SEARCH
+                matchedReason.contains("proxy", ignoreCase = true) || matchedReason.contains("unblock", ignoreCase = true) ->
+                    "Proxy Bypass"
                 matchedReason.contains("Gambling", ignoreCase = true) ->
                     BlockedDnsLogRepository.CATEGORY_GAMBLING
                 matchedReason.contains("keyword", ignoreCase = true) ->
@@ -949,13 +970,16 @@ class AegisAccessibilityService : AccessibilityService() {
     }
 
     private fun getAppLabel(pkgName: String): String {
-        return try {
+        appLabelCache.get(pkgName)?.let { return it }
+        val resolved = try {
             val pm = packageManager
             val appInfo = pm.getApplicationInfo(pkgName, 0)
             pm.getApplicationLabel(appInfo).toString()
         } catch (_: PackageManager.NameNotFoundException) {
             pkgName
         }
+        appLabelCache.put(pkgName, resolved)
+        return resolved
     }
 
     companion object {
@@ -1002,6 +1026,19 @@ class AegisAccessibilityService : AccessibilityService() {
         private val GAMBLING_TOKEN_REGEX = Regex(
             """(?:^|[^a-z0-9])(?:bet365|draftkings|fanduel|1xbet|stake\.com|roobet|pokerstars|888casino|betway|williamhill|sportsbook|online\s+casino|slot\s+machine)(?=$|[^a-z0-9])"""
         )
+
+        private val PROXY_MIRROR_URL_REGEX = Regex(
+            """(?:^|[^a-z0-9])(?:[a-z0-9-]+\.)*(?:fastproxy\.win|proxy\.gd|croxyproxy\.(?:com|net|org|rocks)|blockaway\.net|plainproxies\.com|rammerhead\.org|proxysite\.(?:com|net|org|cloud|pro)|kproxy\.com|filterbypass\.me|hidemyass\.com|hide\.me/en/proxy|webproxy|unblocker|bare-server)(?=$|[^a-z0-9])"""
+        )
+
+        private val INCOGNITO_SESSION_REGEX = Regex(
+            """(?:^|[^a-z0-9])(?:new incognito tab|you'?ve gone incognito|incognito mode|incognito tab|inprivate browsing|inprivate tab|private browsing|private tab|tor tab|guest browsing)(?=$|[^a-z0-9])"""
+        )
+
+        fun isIncognitoSessionText(rawText: String?): Boolean {
+            if (rawText.isNullOrBlank()) return false
+            return INCOGNITO_SESSION_REGEX.containsMatchIn(rawText.lowercase())
+        }
 
         fun isBrowserPackage(packageName: String?): Boolean {
             if (packageName.isNullOrBlank()) return false
@@ -1084,6 +1121,10 @@ class AegisAccessibilityService : AccessibilityService() {
 
             if (blockGamblingKeywords && GAMBLING_TOKEN_REGEX.containsMatchIn(normalized)) {
                 return "Gambling Filter Guard blocked betting/casino site or search."
+            }
+
+            if (PROXY_MIRROR_URL_REGEX.containsMatchIn(normalized)) {
+                return "Proxy Bypass Guard blocked web proxy mirror."
             }
 
             val tldMatch = EXPLICIT_TLD_REGEX.find(normalized)

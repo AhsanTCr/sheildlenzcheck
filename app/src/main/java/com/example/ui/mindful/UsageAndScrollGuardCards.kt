@@ -85,6 +85,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -1502,7 +1503,7 @@ internal fun InAppBreathingPreviewDialog(
     onDismiss: () -> Unit
 ) {
     val inf = rememberInfiniteTransition(label = "PreviewBreathHalo")
-    val scale by inf.animateFloat(
+    val scaleState = inf.animateFloat(
         initialValue = 0.76f,
         targetValue = 1.08f,
         animationSpec = infiniteRepeatable(
@@ -1542,7 +1543,12 @@ internal fun InAppBreathingPreviewDialog(
                 ) {
                     Box(
                         modifier = Modifier
-                            .size((105 * scale).dp)
+                            .size(105.dp)
+                            .graphicsLayer {
+                                val s = scaleState.value
+                                scaleX = s
+                                scaleY = s
+                            }
                             .clip(CircleShape)
                             .background(AegisEmeraldTeal.copy(alpha = 0.18f))
                             .border(2.5.dp, AegisEmeraldTeal, CircleShape)

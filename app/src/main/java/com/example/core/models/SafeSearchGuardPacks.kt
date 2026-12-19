@@ -48,9 +48,11 @@ enum class SafeSearchPack(
             "rammerhead", "holy unblocker", "ultraviolet proxy", "scramjet proxy",
             "doge unblocker", "interstellar proxy", "proxy site", "bypass filter",
             "free vpn proxy", "mirror site", "tor browser download",
-            "online proxy browser", "anonymous web proxy"
+            "online proxy browser", "anonymous web proxy", "fastproxy", "proxy gd",
+            "bare server"
         ),
         domains = setOf(
+            "fastproxy.win", "proxy.gd",
             "croxyproxy.com", "croxyproxy.net", "croxyproxy.rocks", "croxyproxy.co",
             "croxy.network", "croxy.org", "croxy.app",
             "proxysite.com", "proxysite.cloud", "proxyium.com", "hidemyass.com",

@@ -57,16 +57,20 @@ fun StatusPill(
     activeColor: Color = AegisSuccessGreen,
     inactiveColor: Color = AegisTextMuted
 ) {
-    val infiniteTransition = rememberInfiniteTransition(label = "PillPulse")
-    val dotAlpha by infiniteTransition.animateFloat(
-        initialValue = 0.45f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(1200, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "DotPulse"
-    )
+    val dotAlphaState = if (isActive) {
+        val infiniteTransition = rememberInfiniteTransition(label = "PillPulse")
+        infiniteTransition.animateFloat(
+            initialValue = 0.45f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(1200, easing = FastOutSlowInEasing),
+                repeatMode = RepeatMode.Reverse
+            ),
+            label = "DotPulse"
+        )
+    } else {
+        null
+    }
 
     val color by animateColorAsState(
         targetValue = if (isActive) activeColor else inactiveColor,
@@ -97,16 +101,19 @@ fun StatusPill(
                 .graphicsLayer {
                     scaleX = dotScale
                     scaleY = dotScale
+                    if (isActive && dotAlphaState != null) {
+                        alpha = 0.60f + 0.40f * dotAlphaState.value
+                    }
                 }
                 .clip(CircleShape)
-                .background(color.copy(alpha = if (isActive) 0.30f * dotAlpha else 0.18f)),
+                .background(color.copy(alpha = if (isActive) 0.28f else 0.18f)),
             contentAlignment = Alignment.Center
         ) {
             Box(
                 modifier = Modifier
                     .size(6.dp)
                     .clip(CircleShape)
-                    .background(if (isActive) color.copy(alpha = dotAlpha) else color)
+                    .background(color)
             )
         }
         Spacer(modifier = Modifier.width(7.dp))

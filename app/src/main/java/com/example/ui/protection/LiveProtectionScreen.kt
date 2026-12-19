@@ -1,5 +1,7 @@
 package com.example.ui.protection
 
+import android.content.Intent
+import android.provider.Settings
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -74,6 +76,9 @@ import com.example.data.repository.BlockedDnsLogRepository
 import com.example.data.repository.ProtectionRepository
 import com.example.monitoring.accessibility.AegisAccessibilityService
 import com.example.security.deviceowner.AegisDeviceAdminReceiver
+import com.example.services.dns.AegisSafeDnsVpnService
+import com.example.services.dns.NetworkBypassDetector
+import com.example.services.dns.NetworkBypassReport
 import com.example.ui.components.CyberCard
 import com.example.ui.components.CyberCardTone
 import com.example.ui.components.CyberTopBar
@@ -162,6 +167,18 @@ fun LiveProtectionScreen(
     var hasAccessibility by remember { mutableStateOf(telemetry.isAccessibilityActive) }
     var hasBattery by remember { mutableStateOf(false) }
     var isDeviceAdmin by remember { mutableStateOf(false) }
+    var networkBypass by remember {
+        mutableStateOf(
+            NetworkBypassReport(
+                privateDnsMode = "opportunistic",
+                privateDnsSpecifier = null,
+                isPrivateDnsBypassing = false,
+                isExternalVpnActive = false,
+                summary = "Checking network bypass status...",
+                recommendation = null
+            )
+        )
+    }
 
     val refreshPermissions = remember(context, protectionRepo) {
         {
@@ -172,6 +189,10 @@ fun LiveProtectionScreen(
             )
             hasBattery = PermissionHelper.isIgnoringBatteryOptimizations(context)
             isDeviceAdmin = AegisDeviceAdminReceiver.isDeviceAdmin(context)
+            networkBypass = NetworkBypassDetector.inspect(
+                context = context,
+                isSafeDnsTunnelActive = AegisSafeDnsVpnService.isTunnelActive.value
+            )
             protectionRepo.refreshPermissionHealth()
         }
     }
@@ -234,8 +255,8 @@ fun LiveProtectionScreen(
                     .fillMaxSize()
                     .padding(innerPadding)
                     .padding(horizontal = 16.dp),
-                contentPadding = PaddingValues(top = 10.dp, bottom = 28.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                contentPadding = PaddingValues(top = 8.dp, bottom = 26.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 // 0. Sleek Live Protection Heartbeat Strip
@@ -412,6 +433,7 @@ fun LiveProtectionScreen(
                         safeDnsEnabled = safeDnsEnabled,
                         isDeviceAdmin = isDeviceAdmin,
                         isModelLoaded = telemetry.isModelLoaded,
+                        networkBypass = networkBypass,
                         onFixOverlay = {
                             preferences.beginAuthorizedExternalFlow()
                             runCatching { context.startActivity(PermissionHelper.getOverlaySettingsIntent(context)) }
@@ -431,7 +453,17 @@ fun LiveProtectionScreen(
                             preferences.grantTemporarySettingsAuthorization()
                             runCatching { context.startActivity(AegisDeviceAdminReceiver.createActivateAdminIntent(context)) }
                         },
-                        onFixAiModel = onNavigateToEdits
+                        onFixAiModel = onNavigateToEdits,
+                        onFixPrivateDns = {
+                            preferences.beginAuthorizedExternalFlow()
+                            runCatching { context.startActivity(Intent(Settings.ACTION_WIRELESS_SETTINGS)) }
+                                .onFailure { runCatching { context.startActivity(Intent(Settings.ACTION_SETTINGS)) } }
+                        },
+                        onFixExternalVpn = {
+                            preferences.beginAuthorizedExternalFlow()
+                            runCatching { context.startActivity(Intent(Settings.ACTION_VPN_SETTINGS)) }
+                                .onFailure { runCatching { context.startActivity(Intent(Settings.ACTION_SETTINGS)) } }
+                        }
                     )
                 }
 
@@ -793,12 +825,15 @@ private fun BypassShieldDiagnosticsCard(
     safeDnsEnabled: Boolean,
     isDeviceAdmin: Boolean,
     isModelLoaded: Boolean,
+    networkBypass: NetworkBypassReport,
     onFixOverlay: () -> Unit,
     onFixAccessibility: () -> Unit,
     onFixBattery: () -> Unit,
     onFixSafeDns: () -> Unit,
     onFixDeviceAdmin: () -> Unit,
-    onFixAiModel: () -> Unit
+    onFixAiModel: () -> Unit,
+    onFixPrivateDns: () -> Unit,
+    onFixExternalVpn: () -> Unit
 ) {
     val gaps = remember(
         hasOverlay,
@@ -806,9 +841,32 @@ private fun BypassShieldDiagnosticsCard(
         hasBattery,
         safeDnsEnabled,
         isDeviceAdmin,
-        isModelLoaded
+        isModelLoaded,
+        networkBypass
     ) {
         buildList {
+            if (networkBypass.isExternalVpnActive) {
+                add(
+                    BypassDiagnosticItem(
+                        title = "Competing VPN Detected",
+                        detail = "Another VPN may bypass Safe DNS filtering.",
+                        fixTag = "audit_fix_external_vpn",
+                        actionLabel = "CHECK",
+                        onFix = onFixExternalVpn
+                    )
+                )
+            }
+            if (networkBypass.isPrivateDnsBypassing) {
+                add(
+                    BypassDiagnosticItem(
+                        title = "Custom Private DNS Override",
+                        detail = "${networkBypass.privateDnsSpecifier ?: "Custom DNS"} overrides Safe DNS.",
+                        fixTag = "audit_fix_private_dns",
+                        actionLabel = "OPEN",
+                        onFix = onFixPrivateDns
+                    )
+                )
+            }
             if (!hasOverlay) {
                 add(
                     BypassDiagnosticItem(
@@ -881,7 +939,7 @@ private fun BypassShieldDiagnosticsCard(
     CyberCard(
         borderColor = if (gaps.isEmpty()) AegisEmeraldBorder else AegisGoldBorder,
         tone = if (gaps.isEmpty()) CyberCardTone.EMERALD else CyberCardTone.GOLD,
-        contentPadding = 16.dp,
+        contentPadding = 14.dp,
         modifier = Modifier
             .widthIn(max = 600.dp)
             .testTag("status_bypass_audit_card")
@@ -922,7 +980,7 @@ private fun BypassShieldDiagnosticsCard(
                     )
                     Text(
                         text = if (gaps.isEmpty()) {
-                            "All 6 bypass defenses active & verified"
+                            "All 8 bypass defenses active & verified"
                         } else {
                             "${gaps.size} vulnerability gap${if (gaps.size > 1) "s" else ""} found • 1-tap fix ready"
                         },

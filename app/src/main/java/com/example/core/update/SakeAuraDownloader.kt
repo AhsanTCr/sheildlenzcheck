@@ -100,6 +100,15 @@ object SakeAuraDownloader {
     private val _latestRelease = MutableStateFlow<SakeAuraReleaseInfo?>(null)
     val latestRelease: StateFlow<SakeAuraReleaseInfo?> = _latestRelease.asStateFlow()
 
+    private val _updateAvailable = MutableStateFlow(false)
+    val updateAvailable: StateFlow<Boolean> = _updateAvailable.asStateFlow()
+
+    private val _availableUpdateVersion = MutableStateFlow<String?>(null)
+    val availableUpdateVersion: StateFlow<String?> = _availableUpdateVersion.asStateFlow()
+
+    @Volatile
+    private var lastUpdateCheckMillis: Long = 0L
+
     @Volatile
     private var activeJob: Job? = null
 
@@ -108,6 +117,8 @@ object SakeAuraDownloader {
 
     @Volatile
     private var lastActivityRef: WeakReference<Activity>? = null
+
+    private const val UPDATE_CHECK_COOLDOWN_MS = 15L * 60L * 1000L
 
     private val client: OkHttpClient by lazy {
         OkHttpClient.Builder()
@@ -147,17 +158,68 @@ object SakeAuraDownloader {
     }
 
     fun refreshInstallStatus(context: Context): Boolean {
+        val previousVersion = _installedVersion.value
         val info = getInstalledPackageInfo(context)
         val installed = info != null
+        val newVersion = info?.versionName
         _isInstalled.value = installed
-        _installedVersion.value = info?.versionName
+        _installedVersion.value = newVersion
         if (installed) {
-            pendingApkFile = null
-            if (_downloadState.value !is SakeAuraDownloadState.Idle) {
-                _downloadState.value = SakeAuraDownloadState.Idle
+            val latestVer = _availableUpdateVersion.value
+            if (!latestVer.isNullOrBlank() && !isNewerVersion(newVersion, latestVer)) {
+                _updateAvailable.value = false
+                _availableUpdateVersion.value = null
             }
+            val versionChanged = previousVersion != null && previousVersion != newVersion
+            if (versionChanged || activeJob?.isActive != true) {
+                if (versionChanged) {
+                    pendingApkFile = null
+                    _downloadState.value = SakeAuraDownloadState.Idle
+                } else if (_downloadState.value is SakeAuraDownloadState.Installing) {
+                    pendingApkFile = null
+                    _downloadState.value = SakeAuraDownloadState.Idle
+                }
+            }
+        } else {
+            _updateAvailable.value = false
+            _availableUpdateVersion.value = null
         }
         return installed
+    }
+
+    internal fun isNewerVersion(installedVersion: String?, candidateTag: String?): Boolean {
+        if (candidateTag.isNullOrBlank()) return false
+        val cleanCandidate = cleanVersionTag(candidateTag)
+        if (cleanCandidate.isBlank()) return false
+        if (installedVersion.isNullOrBlank()) return true
+        val cleanInstalled = cleanVersionTag(installedVersion)
+        if (cleanInstalled.isBlank()) return true
+        return compareVersions(cleanCandidate, cleanInstalled) > 0
+    }
+
+    fun evaluateUpdateAvailability(installedVersion: String?, release: SakeAuraReleaseInfo) {
+        val newer = !installedVersion.isNullOrBlank() &&
+            !release.apkDownloadUrl.isNullOrBlank() &&
+            isNewerVersion(installedVersion, release.versionTag)
+        _latestRelease.value = release
+        _updateAvailable.value = newer
+        _availableUpdateVersion.value = if (newer) cleanVersionTag(release.versionTag) else null
+    }
+
+    fun checkForUpdateIfInstalled(context: Context, force: Boolean = false) {
+        val appCtx = context.applicationContext
+        if (!refreshInstallStatus(appCtx)) return
+        val now = System.currentTimeMillis()
+        if (!force && now - lastUpdateCheckMillis < UPDATE_CHECK_COOLDOWN_MS) return
+        if (activeJob?.isActive == true) return
+        lastUpdateCheckMillis = now
+        val currentVersion = _installedVersion.value
+        scope.launch {
+            val result = fetchLatestRelease(appCtx)
+            result.onSuccess { release ->
+                evaluateUpdateAvailability(currentVersion, release)
+            }
+        }
     }
 
     private fun getInstalledPackageInfo(context: Context): PackageInfo? {

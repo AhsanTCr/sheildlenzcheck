@@ -219,13 +219,17 @@ fun DashboardScreen(
     val sakeAuraInstalled by SakeAuraDownloader.isInstalled.collectAsState()
     val sakeAuraInstalledVersion by SakeAuraDownloader.installedVersion.collectAsState()
     val sakeAuraDownloadState by SakeAuraDownloader.downloadState.collectAsState()
+    val sakeAuraUpdateAvailable by SakeAuraDownloader.updateAvailable.collectAsState()
+    val sakeAuraAvailableVersion by SakeAuraDownloader.availableUpdateVersion.collectAsState()
 
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner, context) {
         SakeAuraDownloader.refreshInstallStatus(context)
+        SakeAuraDownloader.checkForUpdateIfInstalled(context)
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
                 SakeAuraDownloader.refreshInstallStatus(context)
+                SakeAuraDownloader.checkForUpdateIfInstalled(context)
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -331,9 +335,9 @@ fun DashboardScreen(
         }
     }
 
-    // Continuous VIP living animations for stage halo, status indicator, and button sheen
+    // Continuous VIP living animations read strictly in draw/layer phase to avoid full-screen recomposition
     val infiniteTransition = rememberInfiniteTransition(label = "VipHomeMotion")
-    val sonarWave1 by infiniteTransition.animateFloat(
+    val sonarWave1State = infiniteTransition.animateFloat(
         initialValue = 0f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
@@ -342,7 +346,7 @@ fun DashboardScreen(
         ),
         label = "SonarWave1"
     )
-    val sonarWave2 by infiniteTransition.animateFloat(
+    val sonarWave2State = infiniteTransition.animateFloat(
         initialValue = 0f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
@@ -351,7 +355,7 @@ fun DashboardScreen(
         ),
         label = "SonarWave2"
     )
-    val ringRotation by infiniteTransition.animateFloat(
+    val ringRotationState = infiniteTransition.animateFloat(
         initialValue = 0f,
         targetValue = 360f,
         animationSpec = infiniteRepeatable(
@@ -360,7 +364,7 @@ fun DashboardScreen(
         ),
         label = "RingRotation"
     )
-    val statusDotPulse by infiniteTransition.animateFloat(
+    val statusDotPulseState = infiniteTransition.animateFloat(
         initialValue = 0.72f,
         targetValue = 1.38f,
         animationSpec = infiniteRepeatable(
@@ -369,7 +373,7 @@ fun DashboardScreen(
         ),
         label = "StatusDotPulse"
     )
-    val powerPulseScale by infiniteTransition.animateFloat(
+    val powerPulseScaleState = infiniteTransition.animateFloat(
         initialValue = 0.94f,
         targetValue = 1.10f,
         animationSpec = infiniteRepeatable(
@@ -378,7 +382,7 @@ fun DashboardScreen(
         ),
         label = "PowerPulseScale"
     )
-    val buttonSheenSlide by infiniteTransition.animateFloat(
+    val buttonSheenSlideState = infiniteTransition.animateFloat(
         initialValue = -0.5f,
         targetValue = 1.5f,
         animationSpec = infiniteRepeatable(
@@ -387,7 +391,7 @@ fun DashboardScreen(
         ),
         label = "ButtonSheenSlide"
     )
-    val eqWavePhase by infiniteTransition.animateFloat(
+    val eqWavePhaseState = infiniteTransition.animateFloat(
         initialValue = 0f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
@@ -529,8 +533,8 @@ fun DashboardScreen(
                     .fillMaxSize()
                     .padding(innerPadding)
                     .padding(horizontal = 16.dp),
-                contentPadding = PaddingValues(top = 12.dp, bottom = 28.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp, Alignment.Top),
+                contentPadding = PaddingValues(top = 10.dp, bottom = 26.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.Top),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 // 0. Update Banner
@@ -965,8 +969,9 @@ fun DashboardScreen(
                                         modifier = Modifier
                                             .size(8.dp)
                                             .graphicsLayer {
-                                                scaleX = statusDotPulse
-                                                scaleY = statusDotPulse
+                                                val p = statusDotPulseState.value
+                                                scaleX = p
+                                                scaleY = p
                                             }
                                             .clip(CircleShape)
                                             .background(
@@ -1026,6 +1031,9 @@ fun DashboardScreen(
                                     val c = Offset(this.size.width / 2f, this.size.height / 2f)
                                     val maxR = this.size.minDimension * 0.48f
 
+                                    val sonarWave1 = sonarWave1State.value
+                                    val sonarWave2 = sonarWave2State.value
+                                    val ringRotation = ringRotationState.value
                                     // Expanding soothing radar ripples
                                     listOf(sonarWave1 to AegisElectricBlue, sonarWave2 to AegisPurple).forEach { (wave, waveColor) ->
                                         val r = maxR * (0.54f + 0.44f * wave)
@@ -1138,6 +1146,7 @@ fun DashboardScreen(
                                     val camDist = this.size.minDimension * 2.15f
                                     val baseRadiusPx = 5.0.dp.toPx()
 
+                                    val ringRotation = ringRotationState.value
                                     (0 until 4)
                                         .map { i ->
                                             val deg = ringRotation + i * 90f
@@ -1252,7 +1261,7 @@ fun DashboardScreen(
                             ) {
                                 // Smooth glass shimmer wave gliding across the animated VIP button
                                 Canvas(modifier = Modifier.fillMaxSize()) {
-                                    val sheenCenterX = size.width * buttonSheenSlide
+                                    val sheenCenterX = size.width * buttonSheenSlideState.value
                                     drawRect(
                                         brush = Brush.linearGradient(
                                             colors = listOf(
@@ -1278,8 +1287,9 @@ fun DashboardScreen(
                                         modifier = Modifier
                                             .size(44.dp)
                                             .graphicsLayer {
-                                                scaleX = powerPulseScale
-                                                scaleY = powerPulseScale
+                                                val s = powerPulseScaleState.value
+                                                scaleX = s
+                                                scaleY = s
                                             }
                                             .clip(CircleShape)
                                             .background(Color.White.copy(alpha = 0.22f))
@@ -1332,14 +1342,21 @@ fun DashboardScreen(
                                         horizontalArrangement = Arrangement.spacedBy(3.dp),
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
-                                        val h1 = if (isOn) 10.dp + (10.dp * eqWavePhase) else 8.dp + (4.dp * eqWavePhase)
-                                        val h2 = if (isOn) 20.dp - (9.dp * eqWavePhase) else 13.dp - (4.dp * eqWavePhase)
-                                        val h3 = if (isOn) 12.dp + (8.dp * eqWavePhase) else 9.dp + (3.dp * eqWavePhase)
-                                        listOf(h1, h2, h3).forEach { barH ->
+                                        // Animated live pulse wave bars via scaleY in layer phase (zero layout passes)
+                                        (0..2).forEach { idx ->
                                             Box(
                                                 modifier = Modifier
                                                     .width(4.dp)
-                                                    .height(barH)
+                                                    .height(20.dp)
+                                                    .graphicsLayer {
+                                                        val phase = eqWavePhaseState.value
+                                                        val targetFraction = when (idx) {
+                                                            0 -> if (isOn) 0.50f + 0.50f * phase else 0.40f + 0.20f * phase
+                                                            1 -> if (isOn) 1.00f - 0.45f * phase else 0.65f - 0.20f * phase
+                                                            else -> if (isOn) 0.60f + 0.40f * phase else 0.45f + 0.15f * phase
+                                                        }
+                                                        scaleY = targetFraction
+                                                    }
                                                     .clip(RoundedCornerShape(50))
                                                     .background(Color.White.copy(alpha = if (isOn) 0.95f else 0.78f))
                                             )
@@ -1360,32 +1377,38 @@ fun DashboardScreen(
                     val failedMsg = (sakeAuraDownloadState as? SakeAuraDownloadState.Failed)?.message
 
                     val badgeLabel = when {
-                        sakeAuraInstalled -> "INSTALLED"
                         isReadyInstall -> "READY"
                         isBusy -> "FETCHING"
+                        sakeAuraInstalled && sakeAuraUpdateAvailable -> "UPDATE"
+                        sakeAuraInstalled -> "INSTALLED"
                         else -> "STANDALONE"
                     }
-                    val subtitleLabel = if (sakeAuraInstalled) {
-                        val verSuffix = sakeAuraInstalledVersion?.takeIf { it.isNotBlank() }?.let { "v$it" } ?: "Ready"
-                        "GeckoView safe browser • $verSuffix"
-                    } else {
-                        when (val st = sakeAuraDownloadState) {
-                            SakeAuraDownloadState.Checking -> "Checking Ahsantcr/sakeAura releases…"
-                            is SakeAuraDownloadState.Downloading -> {
-                                if (st.totalBytes > 0L) {
-                                    "Downloading ${SakeAuraDownloader.formatBytesMb(st.bytesDownloaded)} / ${SakeAuraDownloader.formatBytesMb(st.totalBytes)}"
-                                } else {
-                                    "Downloading ${SakeAuraDownloader.formatBytesMb(st.bytesDownloaded)}…"
-                                }
+                    val subtitleLabel = when (val st = sakeAuraDownloadState) {
+                        SakeAuraDownloadState.Checking -> "Checking Ahsantcr/sakeAura releases…"
+                        is SakeAuraDownloadState.Downloading -> {
+                            if (st.totalBytes > 0L) {
+                                "Downloading ${SakeAuraDownloader.formatBytesMb(st.bytesDownloaded)} / ${SakeAuraDownloader.formatBytesMb(st.totalBytes)}"
+                            } else {
+                                "Downloading ${SakeAuraDownloader.formatBytesMb(st.bytesDownloaded)}…"
                             }
-                            SakeAuraDownloadState.Verifying -> "Verifying SakeAura APK…"
-                            is SakeAuraDownloadState.ReadyToInstall -> {
-                                if (st.needsInstallPermission) "Allow unknown app install to continue"
-                                else "Downloaded • Tap Install to set up"
+                        }
+                        SakeAuraDownloadState.Verifying -> "Verifying SakeAura APK…"
+                        is SakeAuraDownloadState.ReadyToInstall -> {
+                            if (st.needsInstallPermission) "Allow unknown app install to continue"
+                            else "Downloaded • Tap Install to finish"
+                        }
+                        SakeAuraDownloadState.Installing -> "Opening Android installer…"
+                        is SakeAuraDownloadState.Failed -> st.message
+                        SakeAuraDownloadState.Idle -> {
+                            if (sakeAuraInstalled && sakeAuraUpdateAvailable) {
+                                val nextVer = sakeAuraAvailableVersion?.takeIf { it.isNotBlank() }?.let { "v$it" } ?: "new release"
+                                "Update $nextVer available on Ahsantcr/sakeAura"
+                            } else if (sakeAuraInstalled) {
+                                val verSuffix = sakeAuraInstalledVersion?.takeIf { it.isNotBlank() }?.let { "v$it" } ?: "Ready"
+                                "GeckoView safe browser • $verSuffix"
+                            } else {
+                                "Download standalone browser (Ahsantcr/sakeAura)"
                             }
-                            SakeAuraDownloadState.Installing -> "Opening Android installer…"
-                            is SakeAuraDownloadState.Failed -> st.message
-                            SakeAuraDownloadState.Idle -> "Download standalone browser (Ahsantcr/sakeAura)"
                         }
                     }
 
@@ -1482,11 +1505,61 @@ fun DashboardScreen(
                                             softWrap = false
                                         )
                                     }
+                                } else if (sakeAuraInstalled && sakeAuraUpdateAvailable && !isReadyInstall) {
+                                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                        OutlinedButton(
+                                            onClick = {
+                                                AegisSoundEffects.playTap(context)
+                                                onNavigateToSafeBrowser()
+                                            },
+                                            shape = RoundedCornerShape(14.dp),
+                                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
+                                            modifier = Modifier
+                                                .height(48.dp)
+                                                .testTag("home_safe_browser_open_button")
+                                        ) {
+                                            Text(
+                                                text = "OPEN",
+                                                fontSize = 11.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                maxLines = 1,
+                                                softWrap = false
+                                            )
+                                        }
+                                        Button(
+                                            onClick = {
+                                                AegisSoundEffects.playTap(context)
+                                                SakeAuraDownloader.startDownloadAndInstall(context)
+                                            },
+                                            colors = ButtonDefaults.buttonColors(
+                                                containerColor = AegisPrimaryCyan,
+                                                contentColor = AegisOnPrimaryWhite
+                                            ),
+                                            shape = RoundedCornerShape(14.dp),
+                                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
+                                            modifier = Modifier
+                                                .height(48.dp)
+                                                .testTag("home_sakeaura_update_button")
+                                        ) {
+                                            Text(
+                                                text = "UPDATE",
+                                                fontSize = 11.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                maxLines = 1,
+                                                softWrap = false
+                                            )
+                                        }
+                                    }
                                 } else {
                                     Button(
                                         onClick = {
                                             AegisSoundEffects.playTap(context)
-                                            onNavigateToSafeBrowser()
+                                            if (isReadyInstall) {
+                                                val ready = sakeAuraDownloadState as SakeAuraDownloadState.ReadyToInstall
+                                                SakeAuraDownloader.installApk(context, ready.apkFile, ready.versionLabel)
+                                            } else {
+                                                onNavigateToSafeBrowser()
+                                            }
                                         },
                                         colors = ButtonDefaults.buttonColors(
                                             containerColor = if (sakeAuraInstalled) AegisPurple else AegisPrimaryCyan,
@@ -1509,8 +1582,8 @@ fun DashboardScreen(
                                         }
                                         Text(
                                             text = when {
-                                                sakeAuraInstalled -> "OPEN"
                                                 isReadyInstall -> "INSTALL"
+                                                sakeAuraInstalled -> "OPEN"
                                                 failedMsg != null -> "RETRY"
                                                 else -> "DOWNLOAD"
                                             },
