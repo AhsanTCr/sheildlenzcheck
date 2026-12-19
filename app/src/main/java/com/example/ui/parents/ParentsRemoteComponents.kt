@@ -95,6 +95,7 @@ import com.example.ui.theme.AegisChampagneSoft
 import com.example.ui.theme.AegisDangerRed
 import com.example.ui.theme.AegisElectricBlue
 import com.example.ui.theme.AegisEmeraldBorder
+import com.example.ui.theme.AegisEmeraldSoft
 import com.example.ui.theme.AegisEmeraldTeal
 import com.example.ui.theme.AegisGoldBorder
 import com.example.ui.theme.AegisGoldBright
@@ -125,42 +126,28 @@ internal fun CompactBentoCard(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val (gradColors, stripeColors, shadowColor) = when (tone) {
-        CyberCardTone.LAVENDER -> Triple(
-            listOf(AegisLavenderSoft, AegisLavenderSurface),
-            listOf(AegisPurple, AegisLavenderLight),
-            AegisPurple.copy(alpha = 0.12f)
-        )
-        CyberCardTone.GOLD -> Triple(
-            listOf(AegisChampagneSoft, AegisGoldDeepTint),
-            listOf(AegisChampagneGold, AegisGoldBright),
-            AegisChampagneGold.copy(alpha = 0.13f)
-        )
-        else -> Triple(
-            listOf(AegisCardBackground, AegisSkySoft),
-            listOf(AegisPrimaryCyan, AegisElectricBlue),
-            AegisPrimaryCyan.copy(alpha = 0.12f)
-        )
+    val surfaceColor = when (tone) {
+        CyberCardTone.GOLD -> AegisChampagneSoft
+        CyberCardTone.EMERALD -> AegisEmeraldSoft
+        else -> AegisCardBackground
     }
-    val shape = RoundedCornerShape(18.dp)
+    val resolvedBorder = when (tone) {
+        CyberCardTone.GOLD -> AegisGoldBorder
+        CyberCardTone.EMERALD -> AegisEmeraldTeal.copy(alpha = 0.28f)
+        else -> AegisCardBorder
+    }
+    val shape = RoundedCornerShape(16.dp)
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .shadow(elevation = 3.dp, shape = shape, ambientColor = shadowColor, spotColor = shadowColor)
             .clip(shape)
-            .background(Brush.verticalGradient(gradColors))
-            .border(BorderStroke(1.dp, borderColor.copy(alpha = 0.55f)), shape)
+            .background(surfaceColor)
+            .border(BorderStroke(1.dp, resolvedBorder), shape)
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(2.5.dp)
-                .background(Brush.horizontalGradient(stripeColors))
-        )
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 13.dp, vertical = 6.dp),
+                .padding(horizontal = 14.dp, vertical = 6.dp),
             content = content
         )
     }
@@ -234,7 +221,7 @@ internal fun ParentPopupDialog(
     val context = LocalContext.current
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = AegisLavenderSoft,
+        containerColor = AegisCardBackground,
         titleContentColor = AegisTextPrimary,
         title = {
             Text(

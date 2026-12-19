@@ -63,13 +63,16 @@ import com.example.core.update.UpdateChecker
 import com.example.ui.components.AhsanTcrBrandingPill
 import com.example.ui.components.SheildlenzBackdrop
 import com.example.ui.navigation.AegisDestinations
+import com.example.ui.theme.AegisCardBackground
 import com.example.ui.theme.AegisChampagneGold
 import com.example.ui.theme.AegisElectricBlue
 import com.example.ui.theme.AegisGoldBright
 import com.example.ui.theme.AegisOnPrimaryWhite
 import com.example.ui.theme.AegisPrimaryCyan
 import com.example.ui.theme.AegisPurple
+import com.example.ui.theme.AegisSkySoft
 import com.example.ui.theme.AegisTextPrimary
+import com.example.ui.theme.AegisVoidBackground
 import com.example.ui.theme.ClassicalDisplayFont
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -407,9 +410,9 @@ fun SplashScreen(
                     .background(
                         brush = Brush.verticalGradient(
                             colors = listOf(
-                                Color(0xFFFFFFFF),
-                                Color(0xFFF1F7FF),
-                                Color(0xFFF5F0FF)
+                                AegisCardBackground,
+                                AegisVoidBackground,
+                                AegisSkySoft
                             )
                         )
                     )
@@ -601,10 +604,10 @@ private fun AnimatedSheildlenzMonogram(
         // Specular sheen gradient across the luminous Sky-Sapphire & Lavender prism blades
         val bladeBrush = Brush.linearGradient(
             colors = listOf(
-                Color(0xFF2563EB),
-                Color(0xFF0EA5E9),
-                Color(0xFF7C5CFA),
-                Color(0xFF1A3673)
+                Color(0xFF4F46E5),
+                Color(0xFF0D9488),
+                Color(0xFF6366F1),
+                Color(0xFF0F172A)
             ),
             start = Offset(w * (0.08f + sheenProgress * 0.38f), 0f),
             end = Offset(w * 0.92f, h)

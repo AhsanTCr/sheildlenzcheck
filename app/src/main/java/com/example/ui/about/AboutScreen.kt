@@ -256,68 +256,22 @@ fun AboutScreen(
             ) {
                 // 1. Charming Luminous Hero Showcase Card
                 item(key = "about_hero") {
-                    val heroShape = RoundedCornerShape(30.dp)
+                    val heroShape = RoundedCornerShape(20.dp)
                     Surface(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .widthIn(max = 560.dp)
-                            .shadow(
-                                elevation = 12.dp,
-                                shape = heroShape,
-                                ambientColor = AegisPrimaryCyan.copy(alpha = 0.18f),
-                                spotColor = AegisPurple.copy(alpha = 0.18f)
-                            ),
+                            .widthIn(max = 560.dp),
                         shape = heroShape,
-                        color = Color.Transparent,
+                        color = AegisCardBackground,
+                        shadowElevation = 0.dp,
                         border = BorderStroke(
-                            width = 1.25.dp,
-                            brush = Brush.linearGradient(
-                                colors = listOf(
-                                    Color.White.copy(alpha = 0.96f),
-                                    AegisCardBorder.copy(alpha = 0.85f),
-                                    AegisLavenderBorder.copy(alpha = 0.80f)
-                                )
-                            )
+                            width = 1.dp,
+                            color = AegisCardBorder
                         )
                     ) {
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .background(
-                                    brush = Brush.verticalGradient(
-                                        colors = listOf(
-                                            Color(0xFFFCFEFF),
-                                            Color(0xFFF0F6FF),
-                                            AegisLavenderSoft
-                                        )
-                                    )
-                                )
-                                .drawBehind {
-                                    drawCircle(
-                                        brush = Brush.radialGradient(
-                                            colors = listOf(
-                                                AegisElectricBlue.copy(alpha = 0.14f),
-                                                Color.Transparent
-                                            ),
-                                            center = Offset(size.width * 0.18f, size.height * 0.22f),
-                                            radius = size.width * 0.55f
-                                        ),
-                                        radius = size.width * 0.55f,
-                                        center = Offset(size.width * 0.18f, size.height * 0.22f)
-                                    )
-                                    drawCircle(
-                                        brush = Brush.radialGradient(
-                                            colors = listOf(
-                                                AegisGoldBright.copy(alpha = 0.16f),
-                                                Color.Transparent
-                                            ),
-                                            center = Offset(size.width * 0.86f, size.height * 0.78f),
-                                            radius = size.width * 0.48f
-                                        ),
-                                        radius = size.width * 0.48f,
-                                        center = Offset(size.width * 0.86f, size.height * 0.78f)
-                                    )
-                                }
                                 .padding(horizontal = 22.dp, vertical = 22.dp),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
@@ -701,137 +655,6 @@ fun AboutScreen(
                     }
                 }
 
-                // 4b. Single-Line Collapsible Built-In Architecture, Troubleshooting & Roadmap Bar
-                item(key = "about_more_builtins") {
-                    val chevronRotation by animateFloatAsState(
-                        targetValue = if (moreBuiltinsExpanded) 180f else 0f,
-                        animationSpec = tween(220),
-                        label = "MoreBuiltinsChevron"
-                    )
-                    CyberCard(
-                        borderColor = AegisLavenderBorder,
-                        tone = CyberCardTone.LAVENDER,
-                        modifier = Modifier
-                            .widthIn(max = 560.dp)
-                            .testTag("about_more_builtins_card")
-                    ) {
-                        Column(
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clip(RoundedCornerShape(14.dp))
-                                    .clickable { moreBuiltinsExpanded = !moreBuiltinsExpanded }
-                                    .heightIn(min = 48.dp)
-                                    .testTag("about_more_builtins_toggle"),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(34.dp)
-                                        .clip(RoundedCornerShape(10.dp))
-                                        .background(
-                                            brush = Brush.linearGradient(
-                                                colors = listOf(AegisPurple, AegisPrimaryCyan)
-                                            )
-                                        ),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Build,
-                                        contentDescription = null,
-                                        tint = AegisOnPrimaryWhite,
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                }
-                                Spacer(modifier = Modifier.width(10.dp))
-                                Text(
-                                    text = "More: Built-In Engine, OEM Tips & Roadmap",
-                                    color = AegisTextPrimary,
-                                    fontSize = 13.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    fontFamily = ClassicalDisplayFont,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .padding(end = 8.dp)
-                                )
-                                Box(
-                                    modifier = Modifier
-                                        .size(30.dp)
-                                        .clip(CircleShape)
-                                        .background(AegisPurple.copy(alpha = 0.12f)),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.ExpandMore,
-                                        contentDescription = if (moreBuiltinsExpanded) "Collapse more info" else "Expand more info",
-                                        tint = AegisPurple,
-                                        modifier = Modifier
-                                            .size(18.dp)
-                                            .rotate(chevronRotation)
-                                    )
-                                }
-                            }
-
-                            AnimatedVisibility(
-                                visible = moreBuiltinsExpanded,
-                                enter = fadeIn(tween(200)) + expandVertically(),
-                                exit = fadeOut(tween(160)) + shrinkVertically()
-                            ) {
-                                Surface(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(top = 10.dp)
-                                        .testTag("about_more_builtins_content"),
-                                    shape = RoundedCornerShape(14.dp),
-                                    color = Color.White.copy(alpha = 0.72f),
-                                    border = BorderStroke(1.dp, AegisLavenderBorder)
-                                ) {
-                                    Column(
-                                        modifier = Modifier.padding(13.dp),
-                                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                                    ) {
-                                        Text(
-                                            text = "BUILT-IN PROTECTION STACK",
-                                            color = AegisPurple,
-                                            fontSize = 10.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            letterSpacing = 0.9.sp,
-                                            fontFamily = ClassicalBodyFont
-                                        )
-                                        Text(
-                                            text = "• On-Device Vision: Local 256px TFLite inference with adaptive idle cadence & duplicate-frame skip.\n• Network & Browser: Zero-battery loopback Safe DNS TUN + Safe Browser local domain & keyword filtering.\n• Focus & Budgets: App time budgets track both during live capture and Accessibility standby, plus Bedtime & Study Lock.\n• Sync & Resilience: Anti-tamper guard, Device Admin hook, and Parent-Child sync preserving local Study timers.",
-                                            color = AegisTextSecondary,
-                                            fontSize = 11.5.sp,
-                                            lineHeight = 17.sp,
-                                            fontFamily = ClassicalBodyFont
-                                        )
-                                        HorizontalDivider(color = AegisLavenderBorder.copy(alpha = 0.55f))
-                                        Text(
-                                            text = "DEVICE SETUP & NEXT BUILT-INS",
-                                            color = AegisPrimaryCyan,
-                                            fontSize = 10.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            letterSpacing = 0.9.sp,
-                                            fontFamily = ClassicalBodyFont
-                                        )
-                                        Text(
-                                            text = "• OEM Reliability: Keep battery optimization Unrestricted and disable system Private DNS when running Safe DNS VPN.\n• Next Built-In Updates: Scheduled Profile Auto-Switch (School vs Bedtime), Weekly Safety Digest, and One-Tap Safe Browser Lock.\n• Releases: github.com/AhsanTCr/SheildLenz/Releases • v${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
-                                            color = AegisTextSecondary,
-                                            fontSize = 11.5.sp,
-                                            lineHeight = 17.sp,
-                                            fontFamily = ClassicalBodyFont
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-
                 // 5. Bottom Power Control Switch (Placed below FAQ so users don't toggle off accidentally)
                 item(key = "about_master_power") {
                     Column(
@@ -842,21 +665,16 @@ fun AboutScreen(
                             title = "Power Control",
                             accentColor = if (isMasterPowerOn) AegisEmeraldTeal else AegisWarningAmber
                         )
-                        val cardShape = RoundedCornerShape(24.dp)
+                        val cardShape = RoundedCornerShape(16.dp)
                         Surface(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .shadow(
-                                    elevation = if (isMasterPowerOn) 8.dp else 4.dp,
-                                    shape = cardShape,
-                                    ambientColor = (if (isMasterPowerOn) AegisEmeraldTeal else AegisChampagneGold).copy(alpha = 0.18f),
-                                    spotColor = (if (isMasterPowerOn) AegisPrimaryCyan else AegisWarningAmber).copy(alpha = 0.16f)
-                                )
                                 .testTag("master_power_card"),
                             shape = cardShape,
-                            color = Color.Transparent,
+                            color = AegisCardBackground,
+                            shadowElevation = 0.dp,
                             border = BorderStroke(
-                                width = 1.4.dp,
+                                width = 1.dp,
                                 color = if (isMasterPowerOn) AegisEmeraldBorder else AegisGoldBorder
                             )
                         ) {

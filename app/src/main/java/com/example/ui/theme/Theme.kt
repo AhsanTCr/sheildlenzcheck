@@ -31,12 +31,12 @@ import kotlinx.coroutines.launch
 private val SheildlenzColorScheme = lightColorScheme(
     primary = AegisPrimaryCyan,
     onPrimary = AegisOnPrimaryWhite,
-    primaryContainer = AegisSecondaryBackground,
+    primaryContainer = AegisSkySoft,
     onPrimaryContainer = AegisPrimaryCyan,
-    secondary = AegisPurple,
+    secondary = AegisEmeraldTeal,
     onSecondary = AegisOnPrimaryWhite,
-    secondaryContainer = AegisLavenderSoft,
-    onSecondaryContainer = AegisPurple,
+    secondaryContainer = AegisEmeraldSoft,
+    onSecondaryContainer = AegisEmeraldTeal,
     tertiary = AegisChampagneGold,
     onTertiary = AegisOnPrimaryWhite,
     tertiaryContainer = AegisChampagneSoft,
@@ -45,20 +45,21 @@ private val SheildlenzColorScheme = lightColorScheme(
     onBackground = AegisTextPrimary,
     surface = AegisCardBackground,
     onSurface = AegisTextPrimary,
-    surfaceVariant = AegisLavenderSoft,
+    surfaceVariant = AegisSurfaceElevated,
     onSurfaceVariant = AegisTextSecondary,
     outline = AegisCardBorder,
-    error = AegisWarningAmber,
+    outlineVariant = AegisSecondaryBackground,
+    error = AegisDangerRed,
     onError = AegisOnPrimaryWhite,
-    errorContainer = AegisChampagneSoft,
-    onErrorContainer = AegisWarningAmber
+    errorContainer = AegisDangerSoft,
+    onErrorContainer = AegisDangerRed
 )
 
 private val SheildlenzShapes = Shapes(
     small = RoundedCornerShape(10.dp),
-    medium = RoundedCornerShape(18.dp),
-    large = RoundedCornerShape(24.dp),
-    extraLarge = RoundedCornerShape(28.dp)
+    medium = RoundedCornerShape(16.dp),
+    large = RoundedCornerShape(20.dp),
+    extraLarge = RoundedCornerShape(24.dp)
 )
 
 private class WaterDropIndicationNodeFactory(

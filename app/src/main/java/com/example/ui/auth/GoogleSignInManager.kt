@@ -16,8 +16,10 @@ import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.firebase.Firebase
 import com.google.firebase.FirebaseApp
 import com.google.firebase.FirebaseOptions
+import com.google.firebase.auth.FirebaseAuthException
 import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.auth.auth
+import com.google.firebase.auth.userProfileChangeRequest
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.NonCancellable
@@ -207,6 +209,127 @@ object GoogleSignInManager {
             } catch (e: Exception) {
                 Log.e(TAG, "Google Sign-In failed", e)
                 onAuthError(e.localizedMessage ?: "Google Sign-In failed.")
+            }
+        }
+    }
+
+    private fun mapEmailAuthError(error: Exception): String {
+        val code = (error as? FirebaseAuthException)?.errorCode
+        return when (code) {
+            "ERROR_INVALID_EMAIL" -> "Enter a valid email address."
+            "ERROR_USER_NOT_FOUND", "ERROR_INVALID_CREDENTIAL", "ERROR_WRONG_PASSWORD" ->
+                "Incorrect email or password."
+            "ERROR_EMAIL_ALREADY_IN_USE" -> "An account with this email already exists. Switch to Sign In."
+            "ERROR_WEAK_PASSWORD" -> "Use a password with at least 6 characters."
+            "ERROR_USER_DISABLED" -> "This account has been disabled."
+            "ERROR_TOO_MANY_REQUESTS" -> "Too many attempts. Please wait a moment and try again."
+            "ERROR_NETWORK_REQUEST_FAILED" -> "Network unavailable. Check your internet connection."
+            else -> error.localizedMessage ?: "Authentication failed. Please try again."
+        }
+    }
+
+    fun signInWithEmail(
+        context: Context,
+        email: String,
+        password: String,
+        scope: CoroutineScope,
+        onAuthSuccess: () -> Unit,
+        onAuthError: (String) -> Unit
+    ) {
+        val cleanEmail = email.trim()
+        if (cleanEmail.isBlank() || !android.util.Patterns.EMAIL_ADDRESS.matcher(cleanEmail).matches()) {
+            onAuthError("Enter a valid email address.")
+            return
+        }
+        if (password.length < 6) {
+            onAuthError("Password must be at least 6 characters.")
+            return
+        }
+        if (!ensureFirebaseInitialized(context)) {
+            onAuthError("Firebase could not be initialized on device. Check your network and retry.")
+            return
+        }
+        scope.launch {
+            try {
+                Firebase.auth.signInWithEmailAndPassword(cleanEmail, password).await()
+                onAuthSuccess()
+            } catch (ce: CancellationException) {
+                throw ce
+            } catch (e: Exception) {
+                Log.w(TAG, "Email sign-in failed: ${e.message}", e)
+                onAuthError(mapEmailAuthError(e))
+            }
+        }
+    }
+
+    fun createAccountWithEmail(
+        context: Context,
+        email: String,
+        password: String,
+        displayName: String = "",
+        scope: CoroutineScope,
+        onAuthSuccess: () -> Unit,
+        onAuthError: (String) -> Unit
+    ) {
+        val cleanEmail = email.trim()
+        if (cleanEmail.isBlank() || !android.util.Patterns.EMAIL_ADDRESS.matcher(cleanEmail).matches()) {
+            onAuthError("Enter a valid email address.")
+            return
+        }
+        if (password.length < 6) {
+            onAuthError("Password must be at least 6 characters.")
+            return
+        }
+        if (!ensureFirebaseInitialized(context)) {
+            onAuthError("Firebase could not be initialized on device. Check your network and retry.")
+            return
+        }
+        scope.launch {
+            try {
+                val result = Firebase.auth.createUserWithEmailAndPassword(cleanEmail, password).await()
+                val cleanName = displayName.trim()
+                if (cleanName.isNotEmpty()) {
+                    runCatching {
+                        result.user?.updateProfile(
+                            userProfileChangeRequest { this.displayName = cleanName }
+                        )?.await()
+                    }
+                }
+                onAuthSuccess()
+            } catch (ce: CancellationException) {
+                throw ce
+            } catch (e: Exception) {
+                Log.w(TAG, "Email account creation failed: ${e.message}", e)
+                onAuthError(mapEmailAuthError(e))
+            }
+        }
+    }
+
+    fun sendPasswordReset(
+        context: Context,
+        email: String,
+        scope: CoroutineScope,
+        onSuccess: (String) -> Unit,
+        onError: (String) -> Unit
+    ) {
+        val cleanEmail = email.trim()
+        if (cleanEmail.isBlank() || !android.util.Patterns.EMAIL_ADDRESS.matcher(cleanEmail).matches()) {
+            onError("Enter your email address first to reset your password.")
+            return
+        }
+        if (!ensureFirebaseInitialized(context)) {
+            onError("Firebase could not be initialized on device. Check your network and retry.")
+            return
+        }
+        scope.launch {
+            try {
+                Firebase.auth.sendPasswordResetEmail(cleanEmail).await()
+                onSuccess("Password reset link sent to $cleanEmail.")
+            } catch (ce: CancellationException) {
+                throw ce
+            } catch (e: Exception) {
+                Log.w(TAG, "Password reset failed: ${e.message}", e)
+                onError(mapEmailAuthError(e))
             }
         }
     }

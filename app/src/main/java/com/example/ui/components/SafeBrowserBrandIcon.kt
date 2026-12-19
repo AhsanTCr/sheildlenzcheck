@@ -76,7 +76,7 @@ fun SafeBrowserBrandIcon(
         drawCircle(
             brush = Brush.radialGradient(
                 colors = listOf(
-                    (if (isProUnlocked) Color(0xFF06B6D4) else AegisPrimaryCyan).copy(alpha = 0.28f),
+                    (if (isProUnlocked) Color(0xFF0D9488) else AegisPrimaryCyan).copy(alpha = 0.24f),
                     Color.Transparent
                 ),
                 center = c,
@@ -95,12 +95,12 @@ fun SafeBrowserBrandIcon(
             drawArc(
                 brush = Brush.sweepGradient(
                     colors = listOf(
-                        Color(0xFF06B6D4),
+                        Color(0xFF0D9488),
                         AegisPrimaryCyan,
                         AegisElectricBlue,
                         AegisPurple,
                         AegisEmeraldTeal,
-                        Color(0xFF06B6D4)
+                        Color(0xFF0D9488)
                     ),
                     center = c
                 ),
@@ -123,9 +123,9 @@ fun SafeBrowserBrandIcon(
         drawCircle(
             brush = Brush.linearGradient(
                 colors = if (isProUnlocked) {
-                    listOf(Color(0xFF06B6D4), Color(0xFF0EA5E9), Color(0xFF2563EB), Color(0xFF4F46E5))
+                    listOf(Color(0xFF0D9488), Color(0xFF4F46E5), Color(0xFF4338CA))
                 } else {
-                    listOf(Color(0xFF38BDF8), AegisPrimaryCyan, Color(0xFF1D4ED8))
+                    listOf(Color(0xFF14B8A6), AegisPrimaryCyan, Color(0xFF4F46E5))
                 },
                 start = Offset(c.x - globeR, c.y - globeR),
                 end = Offset(c.x + globeR, c.y + globeR)
@@ -167,10 +167,10 @@ fun SafeBrowserBrandIcon(
             drawPath(northBlade, color = Color.White)
             drawPath(
                 southBlade,
-                color = if (isProUnlocked) Color(0xFF67E8F9) else AegisChampagneGold.copy(alpha = 0.94f)
+                color = if (isProUnlocked) Color(0xFF99F6E4) else AegisChampagneGold.copy(alpha = 0.94f)
             )
             drawCircle(
-                color = Color(0xFF0F295C),
+                color = Color(0xFF0F172A),
                 radius = globeR * 0.11f,
                 center = c
             )
@@ -201,8 +201,8 @@ fun createSafeBrowserBrandBitmap(
             w * 0.50f,
             intArrayOf(
                 android.graphics.Color.parseColor("#FFFFFF"),
-                android.graphics.Color.parseColor("#E0F2FE"),
-                android.graphics.Color.parseColor("#DCEBFF")
+                android.graphics.Color.parseColor("#EEF2FF"),
+                android.graphics.Color.parseColor("#E6F7F5")
             ),
             floatArrayOf(0f, 0.72f, 1f),
             Shader.TileMode.CLAMP
@@ -210,7 +210,7 @@ fun createSafeBrowserBrandBitmap(
     }
     canvas.drawCircle(cx, cy, w * 0.48f, bgPaint)
 
-    // 2. Sapphire-Cyan Orbital Ring
+    // 2. Indigo-Teal Orbital Ring
     val ringR = w * 0.375f
     val strokeW = w * 0.095f
     val ringPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -221,19 +221,18 @@ fun createSafeBrowserBrandBitmap(
             cx,
             cy,
             intArrayOf(
-                android.graphics.Color.parseColor("#06B6D4"),
-                android.graphics.Color.parseColor("#0EA5E9"),
-                android.graphics.Color.parseColor("#2563EB"),
-                android.graphics.Color.parseColor("#7C5CFA"),
                 android.graphics.Color.parseColor("#0D9488"),
-                android.graphics.Color.parseColor("#06B6D4")
+                android.graphics.Color.parseColor("#4F46E5"),
+                android.graphics.Color.parseColor("#6366F1"),
+                android.graphics.Color.parseColor("#0F766E"),
+                android.graphics.Color.parseColor("#0D9488")
             ),
             null
         )
     }
     canvas.drawOval(RectF(cx - ringR, cy - ringR, cx + ringR, cy + ringR), ringPaint)
 
-    // 3. Frosted white separator ring + sapphire core
+    // 3. Frosted white separator ring + indigo-teal core
     val globeR = w * 0.275f
     val bezelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = android.graphics.Color.WHITE
@@ -248,16 +247,15 @@ fun createSafeBrowserBrandBitmap(
             cy + globeR,
             if (isProUnlocked) {
                 intArrayOf(
-                    android.graphics.Color.parseColor("#06B6D4"),
-                    android.graphics.Color.parseColor("#0EA5E9"),
-                    android.graphics.Color.parseColor("#2563EB"),
-                    android.graphics.Color.parseColor("#4F46E5")
+                    android.graphics.Color.parseColor("#0D9488"),
+                    android.graphics.Color.parseColor("#4F46E5"),
+                    android.graphics.Color.parseColor("#4338CA")
                 )
             } else {
                 intArrayOf(
-                    android.graphics.Color.parseColor("#38BDF8"),
-                    android.graphics.Color.parseColor("#0EA5E9"),
-                    android.graphics.Color.parseColor("#1D4ED8")
+                    android.graphics.Color.parseColor("#14B8A6"),
+                    android.graphics.Color.parseColor("#0D9488"),
+                    android.graphics.Color.parseColor("#4F46E5")
                 )
             },
             null,
@@ -306,15 +304,15 @@ fun createSafeBrowserBrandBitmap(
     }
     val southPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = if (isProUnlocked) {
-            android.graphics.Color.parseColor("#67E8F9")
+            android.graphics.Color.parseColor("#99F6E4")
         } else {
-            android.graphics.Color.parseColor("#F5C451")
+            android.graphics.Color.parseColor("#D97706")
         }
     }
     canvas.drawPath(southPath, southPaint)
 
     val hubPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = android.graphics.Color.parseColor("#0F295C")
+        color = android.graphics.Color.parseColor("#0F172A")
     }
     canvas.drawCircle(cx, cy, globeR * 0.11f, hubPaint)
     canvas.restore()

@@ -87,6 +87,7 @@ import com.example.ui.components.SecurityHealthGaugeCard
 import com.example.ui.components.SecurityHealthReport
 import com.example.ui.components.SheildlenzBackdrop
 import com.example.ui.components.StatusPill
+import com.example.ui.theme.AegisCardBackground
 import com.example.ui.theme.AegisCardBorder
 import com.example.ui.theme.AegisChampagneGold
 import com.example.ui.theme.AegisElectricBlue
@@ -377,7 +378,7 @@ fun LiveProtectionScreen(
                         subtitle = guardSubtitle,
                         icon = Icons.Default.HourglassBottom,
                         gradientColors = listOf(AegisEmeraldTeal, AegisPurple),
-                        surfaceTint = listOf(Color(0xFFE8FAF5), Color(0xFFF1EDFF)),
+                        surfaceTint = listOf(com.example.ui.theme.AegisCardBackground, com.example.ui.theme.AegisEmeraldSoft),
                         borderColor = AegisEmeraldBorder,
                         accentColor = AegisEmeraldTeal,
                         onClick = {
@@ -467,125 +468,6 @@ fun LiveProtectionScreen(
                     )
                 }
 
-                // 4. All Edits & Policy Overview (Read-Only View)
-                item(key = "status_edits_overview") {
-                    LuxurySectionHeader(
-                        title = "Edits & Policy Status",
-                        accentColor = AegisChampagneGold,
-                        modifier = Modifier.widthIn(max = 600.dp)
-                    )
-                    Spacer(modifier = Modifier.height(6.dp))
-                    CyberCard(
-                        borderColor = if (editsLocked) AegisGoldBorder else AegisLavenderBorder,
-                        tone = CyberCardTone.GOLD,
-                        contentPadding = 16.dp,
-                        modifier = Modifier
-                            .widthIn(max = 600.dp)
-                            .testTag("status_edits_overview_card")
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.weight(1f).padding(end = 8.dp)
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(36.dp)
-                                        .clip(RoundedCornerShape(11.dp))
-                                        .background(if (editsLocked) AegisChampagneGold else AegisSuccessGreen),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(
-                                        imageVector = if (editsLocked) Icons.Default.Lock else Icons.Default.LockOpen,
-                                        contentDescription = "Edits Lock Status",
-                                        tint = AegisOnPrimaryWhite,
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                }
-                                Spacer(modifier = Modifier.width(10.dp))
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = "Read-Only Settings Status",
-                                        color = AegisTextPrimary,
-                                        fontSize = 14.5.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        fontFamily = ClassicalDisplayFont,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                    Text(
-                                        text = if (editsLocked) {
-                                            "Edits locked by Password / Parent Mobile"
-                                        } else if (hasGuardianPin) {
-                                            "Edits unlocked for Guardian session"
-                                        } else {
-                                            "No Guardian Password configured yet"
-                                        },
-                                        color = AegisTextSecondary,
-                                        fontSize = 11.sp,
-                                        fontFamily = ClassicalBodyFont
-                                    )
-                                }
-                            }
-
-                            StatusPill(
-                                label = when {
-                                    editsLocked -> "LOCKED"
-                                    hasGuardianPin -> "UNLOCKED"
-                                    else -> "OPEN"
-                                },
-                                isActive = !editsLocked
-                            )
-                        }
-
-                        HorizontalDivider(
-                            color = AegisGoldBorder.copy(alpha = 0.55f),
-                            modifier = Modifier.padding(vertical = 10.dp)
-                        )
-
-                        val overviewRows = listOf(
-                            Triple("Master App Power", if (isMasterPowerOn) "ON" else "OFF (0% Battery • No Background)", if (isMasterPowerOn) AegisSuccessGreen else AegisWarningAmber),
-                            Triple("AI Model", if (telemetry.isModelLoaded) telemetry.loadedModelName ?: "Loaded" else "Not Loaded", if (telemetry.isModelLoaded) AegisSuccessGreen else AegisWarningAmber),
-                            Triple("Filter Sensitivity", "${sensitivity.displayName}${if (strictEverything) " • Strict All" else ""}", if (strictEverything) AegisPurple else AegisTextPrimary),
-                            Triple("Safe DNS", if (safeDnsEnabled) "ON • ${safeDnsProvider.ratingBadge}" else "OFF", if (safeDnsEnabled) AegisPrimaryCyan else AegisTextMuted),
-                            Triple("Study Lock Timer", if (isStudyActive) {
-                                val minsLeft = ((remainingStudyMillis + 59_999L) / 60_000L).coerceAtLeast(1L)
-                                "ACTIVE (${minsLeft}m left)"
-                            } else {
-                                "Ready (${studyDurationMinutes}m • ${studySoftWarningSeconds}s warn)"
-                            }, if (isStudyActive) AegisPurple else AegisTextPrimary),
-                            Triple("Warnings & Lockout", "$warningThresholdCount warn • ${if (warningOnlyNoLockout) "Warn Only" else AegisPreferences.formatMinutesLabel(lockdownDurationMinutes)}", AegisTextPrimary),
-                            Triple("Bedtime Lock", if (bedtimeEnabled) "ON • ${AegisPreferences.formatClockTime(bedtimeStartMinutes)}–${AegisPreferences.formatClockTime(bedtimeEndMinutes)}" else "OFF", if (bedtimeEnabled) AegisChampagneGold else AegisTextMuted),
-                            Triple("Quiet Hours", if (scheduleEnabled) "ON • ${AegisPreferences.formatClockTime(scheduleStartMinutes)}–${AegisPreferences.formatClockTime(scheduleEndMinutes)}" else "OFF", if (scheduleEnabled) AegisPurple else AegisTextMuted),
-                            Triple("App Time Limits", if (appTimeBudgets.isNotEmpty()) "${appTimeBudgets.size} Apps Capped" else "None Set", if (appTimeBudgets.isNotEmpty()) AegisEmeraldTeal else AegisTextMuted),
-                            Triple("Reels/Shorts Scroll Guard", if (scrollLockEnabled) "$dailyReelsTotalCount/$scrollLimitCount • Auto-Stop" else "$dailyReelsTotalCount watched • Counter", if (scrollLockEnabled) AegisEmeraldTeal else AegisPrimaryCyan),
-                            Triple("Anti-Tamper & Power", "${if (antiTamperEnabled) "Locked" else "Off"} • ${powerMode.displayName}", AegisTextPrimary),
-                            Triple("Boot Auto-Start", if (autoStart) "ON" else "OFF", if (autoStart) AegisSuccessGreen else AegisTextMuted),
-                            Triple("Notifications", if (notificationsEnabled) "ON" else "OFF (Silent)", if (notificationsEnabled) AegisPrimaryCyan else AegisTextMuted),
-                            Triple("Block Screen Style", if (discreetBlockingScreenMode) "Parent System Block" else "Standard Sheildlenz", AegisTextPrimary),
-                            Triple("Language", when (appLanguageCode) {
-                                "ur" -> "اردو (Urdu)"
-                                "ar" -> "العربية (Arabic)"
-                                else -> "English"
-                            }, AegisTextPrimary)
-                        )
-                        Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                            overviewRows.forEachIndexed { idx, (label, value, color) ->
-                                StatusKeyValueRow(
-                                    label = label,
-                                    value = value,
-                                    valueColor = color,
-                                    tintedBackground = idx % 2 == 0
-                                )
-                            }
-                        }
-                    }
-                }
-
                 // 5. Shifted Monitoring & Control Hub Gateways (previously bottom of Home)
                 item(key = "status_gateways") {
                     LuxurySectionHeader(
@@ -605,10 +487,10 @@ fun LiveProtectionScreen(
                             title = "Focus & Safety Hub",
                             subtitle = "Study timer & daily app budgets",
                             icon = Icons.AutoMirrored.Filled.MenuBook,
-                            gradientColors = listOf(AegisPurple, AegisPrimaryCyan),
-                            surfaceTint = listOf(Color(0xFFFAF7FF), Color(0xFFEEF6FF)),
-                            borderColor = AegisLavenderBorder,
-                            accentColor = AegisPurple,
+                            gradientColors = listOf(AegisElectricBlue, AegisElectricBlue),
+                            surfaceTint = listOf(AegisCardBackground, AegisCardBackground),
+                            borderColor = AegisCardBorder,
+                            accentColor = AegisElectricBlue,
                             onClick = {
                                 AegisSoundEffects.playTap(context)
                                 onNavigateToFocusHub()
@@ -620,10 +502,10 @@ fun LiveProtectionScreen(
                             title = "Security Progress",
                             subtitle = "Blocked applications & security history",
                             icon = Icons.Default.Assessment,
-                            gradientColors = listOf(AegisPurple, AegisChampagneGold),
-                            surfaceTint = listOf(Color(0xFFFAF8FF), AegisLavenderSoft),
-                            borderColor = AegisLavenderBorder,
-                            accentColor = AegisPurple,
+                            gradientColors = listOf(AegisEmeraldTeal, AegisEmeraldTeal),
+                            surfaceTint = listOf(AegisCardBackground, AegisCardBackground),
+                            borderColor = AegisCardBorder,
+                            accentColor = AegisEmeraldTeal,
                             onClick = {
                                 AegisSoundEffects.playTap(context)
                                 onNavigateToProgress()
@@ -635,9 +517,9 @@ fun LiveProtectionScreen(
                             title = "Wellbeing & Safe DNS",
                             subtitle = "Strict Deen Safe DNS, Bedtime & App Budgets",
                             icon = Icons.Default.Dns,
-                            gradientColors = listOf(AegisChampagneGold, AegisPrimaryCyan),
-                            surfaceTint = listOf(Color(0xFFFFFBF2), Color(0xFFF0F9FF)),
-                            borderColor = AegisGoldBorder,
+                            gradientColors = listOf(AegisChampagneGold, AegisChampagneGold),
+                            surfaceTint = listOf(AegisCardBackground, AegisCardBackground),
+                            borderColor = AegisCardBorder,
                             accentColor = AegisChampagneGold,
                             onClick = {
                                 AegisSoundEffects.playTap(context)
@@ -724,29 +606,23 @@ private fun StatusDestinationGatewayCard(
     onClick: () -> Unit,
     testTag: String
 ) {
-    val cardShape = RoundedCornerShape(22.dp)
+    val cardShape = RoundedCornerShape(16.dp)
     Surface(
         onClick = onClick,
         shape = cardShape,
-        color = Color.Transparent,
-        border = BorderStroke(1.2.dp, borderColor.copy(alpha = 0.85f)),
+        color = AegisCardBackground,
+        shadowElevation = 0.dp,
+        border = BorderStroke(1.dp, AegisCardBorder),
         modifier = Modifier
             .fillMaxWidth()
             .widthIn(max = 600.dp)
             .heightIn(min = 72.dp)
-            .shadow(
-                elevation = 8.dp,
-                shape = cardShape,
-                ambientColor = accentColor.copy(alpha = 0.16f),
-                spotColor = accentColor.copy(alpha = 0.16f)
-            )
             .testTag(testTag)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(brush = Brush.horizontalGradient(colors = surfaceTint))
-                .padding(horizontal = 16.dp, vertical = 12.dp),
+                .padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {

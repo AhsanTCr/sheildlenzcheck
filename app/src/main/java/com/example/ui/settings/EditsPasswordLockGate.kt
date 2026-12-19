@@ -84,6 +84,7 @@ import com.example.core.audio.AegisSoundEffects
 import com.example.data.preferences.AegisPreferences
 import com.example.data.preferences.RecoveryQrMode
 import com.example.ui.components.QrCodeImage
+import com.example.ui.theme.AegisCardBackground
 import com.example.ui.theme.AegisCardBorder
 import com.example.ui.theme.AegisChampagneGold
 import com.example.ui.theme.AegisChampagneSoft
@@ -172,7 +173,7 @@ internal fun EditsPasswordLockGate(
 
     val accentPrimary = if (showForgotQr) AegisChampagneGold else AegisPurple
     val accentSecondary = if (showForgotQr) AegisWarningAmber else AegisElectricBlue
-    val cardShape = RoundedCornerShape(28.dp)
+    val cardShape = RoundedCornerShape(20.dp)
 
     Box(
         modifier = modifier.verticalScroll(rememberScrollState()),
@@ -184,112 +185,42 @@ internal fun EditsPasswordLockGate(
                 .widthIn(max = 440.dp)
                 .padding(vertical = 8.dp)
                 .offset { IntOffset(shakeOffsetX.value.roundToInt(), 0) }
-                .shadow(
-                    elevation = 14.dp,
-                    shape = cardShape,
-                    ambientColor = accentPrimary.copy(alpha = 0.22f),
-                    spotColor = accentSecondary.copy(alpha = 0.20f)
-                )
                 .testTag("edits_lock_gate_card"),
             shape = cardShape,
-            color = Color.Transparent,
+            color = if (showForgotQr) AegisChampagneSoft else AegisCardBackground,
+            shadowElevation = 0.dp,
             border = BorderStroke(
-                width = 1.4.dp,
-                brush = Brush.linearGradient(
-                    colors = listOf(
-                        Color.White.copy(alpha = 0.96f),
-                        if (showForgotQr) AegisGoldBorder else AegisLavenderBorder,
-                        if (showForgotQr) AegisChampagneGold.copy(alpha = 0.65f) else AegisCardBorder
-                    )
-                )
+                width = 1.dp,
+                color = if (showForgotQr) AegisGoldBorder else AegisCardBorder
             )
         ) {
             Column(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .background(
-                        brush = Brush.verticalGradient(
-                            colors = listOf(
-                                Color(0xFFFCFCFF),
-                                if (showForgotQr) AegisChampagneSoft else Color(0xFFF3EEFF),
-                                Color(0xFFEAF4FF)
-                            )
-                        )
-                    )
-                    .drawBehind {
-                        drawCircle(
-                            brush = Brush.radialGradient(
-                                colors = listOf(accentSecondary.copy(alpha = 0.14f), Color.Transparent),
-                                center = Offset(size.width * 0.18f, size.height * 0.15f),
-                                radius = size.width * 0.56f
-                            ),
-                            radius = size.width * 0.56f,
-                            center = Offset(size.width * 0.18f, size.height * 0.15f)
-                        )
-                        drawCircle(
-                            brush = Brush.radialGradient(
-                                colors = listOf(AegisGoldBright.copy(alpha = 0.15f), Color.Transparent),
-                                center = Offset(size.width * 0.85f, size.height * 0.85f),
-                                radius = size.width * 0.48f
-                            ),
-                            radius = size.width * 0.48f,
-                            center = Offset(size.width * 0.85f, size.height * 0.85f)
-                        )
-                    },
+                    .fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(4.dp)
-                        .background(
-                            brush = Brush.horizontalGradient(
-                                colors = listOf(AegisElectricBlue, AegisPurple, AegisChampagneGold)
-                            )
-                        )
-                )
-
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 20.dp, vertical = 18.dp),
+                        .padding(horizontal = 20.dp, vertical = 22.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Box(modifier = Modifier.size(64.dp), contentAlignment = Alignment.Center) {
                         Box(
                             modifier = Modifier
-                                .size((56f + 6f * crestPulse).dp)
+                                .size((54f + 4f * crestPulse).dp)
                                 .clip(CircleShape)
                                 .background(
-                                    brush = Brush.radialGradient(
-                                        colors = listOf(
-                                            accentPrimary.copy(alpha = 0.22f + 0.10f * crestPulse),
-                                            accentSecondary.copy(alpha = 0.08f),
-                                            Color.Transparent
-                                        )
-                                    )
+                                    accentPrimary.copy(alpha = 0.08f + 0.04f * crestPulse)
                                 )
                         )
                         Box(
                             modifier = Modifier
                                 .size(50.dp)
-                                .shadow(
-                                    elevation = 8.dp,
-                                    shape = RoundedCornerShape(16.dp),
-                                    ambientColor = accentPrimary.copy(alpha = 0.30f),
-                                    spotColor = accentSecondary.copy(alpha = 0.28f)
-                                )
-                                .clip(RoundedCornerShape(16.dp))
+                                .clip(RoundedCornerShape(14.dp))
                                 .background(
-                                    brush = Brush.linearGradient(
-                                        colors = if (showForgotQr) {
-                                            listOf(AegisChampagneGold, AegisGoldBright, AegisWarningAmber)
-                                        } else {
-                                            listOf(AegisElectricBlue, AegisPurple, AegisLavenderLight)
-                                        }
-                                    )
-                                )
-                                .border(1.2.dp, Color.White.copy(alpha = 0.85f), RoundedCornerShape(16.dp)),
+                                    if (showForgotQr) AegisChampagneGold else AegisElectricBlue
+                                ),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(

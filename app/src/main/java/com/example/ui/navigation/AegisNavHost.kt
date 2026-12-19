@@ -106,6 +106,7 @@ import com.example.ui.protection.LiveProtectionScreen
 import com.example.ui.settings.SettingsScreen
 import com.example.ui.settings.WellbeingHubScreen
 import com.example.ui.splash.SplashScreen
+import com.example.ui.theme.AegisCardBackground
 import com.example.ui.theme.AegisCardBorder
 import com.example.ui.theme.AegisChampagneGold
 import com.example.ui.theme.AegisElectricBlue
@@ -115,6 +116,7 @@ import com.example.ui.theme.AegisLavenderSoft
 import com.example.ui.theme.AegisPrimaryCyan
 import com.example.ui.theme.AegisPurple
 import com.example.ui.theme.AegisSecondaryBackground
+import com.example.ui.theme.AegisSkySoft
 import com.example.ui.theme.AegisTextMuted
 import com.example.ui.theme.AegisTextPrimary
 import com.example.ui.theme.ClassicalBodyFont
@@ -225,7 +227,7 @@ fun AegisNavHost(
         Row(modifier = Modifier.fillMaxSize()) {
             if (useNavigationRail) {
                 NavigationRail(
-                    containerColor = AegisLavenderSoft,
+                    containerColor = AegisCardBackground,
                     contentColor = AegisTextPrimary,
                     modifier = Modifier.fillMaxHeight()
                 ) {
@@ -254,7 +256,7 @@ fun AegisNavHost(
                             colors = NavigationRailItemDefaults.colors(
                                 selectedIconColor = AegisPrimaryCyan,
                                 selectedTextColor = AegisPrimaryCyan,
-                                indicatorColor = AegisPurple.copy(alpha = 0.18f),
+                                indicatorColor = AegisSkySoft,
                                 unselectedIconColor = AegisTextMuted,
                                 unselectedTextColor = AegisTextMuted
                             ),
@@ -513,34 +515,10 @@ private fun VipAnimatedBottomBar(
         tabs.indexOfFirst { it.route == currentRoute }.coerceAtLeast(0)
     }
 
-    val barBgBrush = remember {
-        Brush.horizontalGradient(
-            colors = listOf(
-                Color(0xFFF6FAFF),
-                Color(0xFFF2F6FF),
-                AegisLavenderSoft.copy(alpha = 0.94f)
-            )
-        )
-    }
-    val pillBrush = remember {
-        Brush.horizontalGradient(
-            colors = listOf(
-                AegisPrimaryCyan.copy(alpha = 0.14f),
-                AegisPurple.copy(alpha = 0.14f)
-            )
-        )
-    }
-
     Surface(
-        color = Color.Transparent,
+        color = AegisCardBackground,
         modifier = Modifier
             .fillMaxWidth()
-            .shadow(
-                elevation = 6.dp,
-                ambientColor = AegisPrimaryCyan.copy(alpha = 0.10f),
-                spotColor = AegisPurple.copy(alpha = 0.10f)
-            )
-            .background(barBgBrush)
             .testTag("vip_animated_bottom_bar")
     ) {
         Column(
@@ -550,7 +528,7 @@ private fun VipAnimatedBottomBar(
         ) {
             HorizontalDivider(
                 thickness = 1.dp,
-                color = AegisLavenderBorder.copy(alpha = 0.45f)
+                color = AegisCardBorder
             )
 
             Box(
@@ -576,19 +554,14 @@ private fun VipAnimatedBottomBar(
                         label = "VipNavIndicatorSlide"
                     )
 
-                    // Calm frosted active pill behind selected icon
+                    // Crisp flat M3 Indigo active indicator pill
                     Box(
                         modifier = Modifier
-                            .offset(x = animatedTabOffset + (tabWidth - pillWidth) / 2f, y = 6.dp)
+                            .offset(x = animatedTabOffset + (tabWidth - pillWidth) / 2f, y = 8.dp)
                             .width(pillWidth)
                             .height(32.dp)
                             .clip(RoundedCornerShape(50))
-                            .background(pillBrush)
-                            .border(
-                                width = 1.dp,
-                                color = AegisPrimaryCyan.copy(alpha = 0.24f),
-                                shape = RoundedCornerShape(50)
-                            )
+                            .background(AegisSkySoft)
                     )
 
                 Row(

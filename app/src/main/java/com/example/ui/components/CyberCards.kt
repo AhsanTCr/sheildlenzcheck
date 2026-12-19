@@ -91,8 +91,7 @@ enum class CyberCardTone {
 }
 
 /**
- * Luminous 3-color gradient atmosphere blending Sky Azure, Orchid Lavender, and Sunlit Gold.
- * Uses drawWithCache so gradient brushes are allocated only when canvas dimensions change.
+ * Clean slate-white application canvas for crisp readability and calm visual hierarchy.
  */
 @Composable
 fun SheildlenzBackdrop(
@@ -102,55 +101,7 @@ fun SheildlenzBackdrop(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(AegisVoidBackground)
-            .drawWithCache {
-                val baseBgBrush = Brush.verticalGradient(
-                    colors = listOf(
-                        Color(0xFFD2E5FF), // Sky Azure Mist
-                        Color(0xFFE1E8FF), // Periwinkle Blend
-                        Color(0xFFECE2FF)  // Soft Orchid Lavender
-                    )
-                )
-                val blueCenter = Offset(size.width * 0.88f, size.height * 0.08f)
-                val blueRadius = (size.width * 0.72f).coerceAtLeast(1f)
-                val blueAura = Brush.radialGradient(
-                    colors = listOf(
-                        AegisElectricBlue.copy(alpha = 0.22f),
-                        Color.Transparent
-                    ),
-                    center = blueCenter,
-                    radius = blueRadius
-                )
-
-                val purpleCenter = Offset(size.width * 0.10f, size.height * 0.42f)
-                val purpleRadius = (size.width * 0.65f).coerceAtLeast(1f)
-                val purpleAura = Brush.radialGradient(
-                    colors = listOf(
-                        AegisPurple.copy(alpha = 0.16f),
-                        Color.Transparent
-                    ),
-                    center = purpleCenter,
-                    radius = purpleRadius
-                )
-
-                val goldCenter = Offset(size.width * 0.78f, size.height * 0.88f)
-                val goldRadius = (size.width * 0.58f).coerceAtLeast(1f)
-                val goldAura = Brush.radialGradient(
-                    colors = listOf(
-                        AegisGoldBright.copy(alpha = 0.20f),
-                        Color.Transparent
-                    ),
-                    center = goldCenter,
-                    radius = goldRadius
-                )
-
-                onDrawBehind {
-                    drawRect(brush = baseBgBrush)
-                    drawCircle(brush = blueAura, radius = blueRadius, center = blueCenter)
-                    drawCircle(brush = purpleAura, radius = purpleRadius, center = purpleCenter)
-                    drawCircle(brush = goldAura, radius = goldRadius, center = goldCenter)
-                }
-            },
+            .background(AegisVoidBackground),
         content = content
     )
 }
@@ -160,115 +111,40 @@ fun CyberCard(
     modifier: Modifier = Modifier,
     borderColor: Color = AegisCardBorder,
     tone: CyberCardTone? = null,
-    contentPadding: Dp = 18.dp,
+    contentPadding: Dp = 16.dp,
     onClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val resolvedTone = tone ?: when {
-        borderColor == AegisChampagneGold || borderColor.red > 0.75f && borderColor.green > 0.45f && borderColor.blue < 0.35f -> CyberCardTone.GOLD
-        borderColor == AegisPurple || borderColor == AegisLavenderBorder || (borderColor.blue > 0.80f && borderColor.red > 0.42f && borderColor.green < 0.48f) -> CyberCardTone.LAVENDER
+        borderColor == AegisChampagneGold || borderColor == AegisGoldBorder -> CyberCardTone.GOLD
+        borderColor == AegisEmeraldTeal || borderColor == AegisEmeraldBorder -> CyberCardTone.EMERALD
+        borderColor == AegisPrimaryCyan || borderColor == AegisIndigoBorder -> CyberCardTone.INDIGO
         else -> CyberCardTone.SKY
     }
 
-    val (bgBrush, borderBrush, stripeBrush, shadowTint) = remember(resolvedTone, borderColor) {
-        val style = when (resolvedTone) {
-            CyberCardTone.SKY -> Quad(
-                listOf(AegisCardBackground, AegisSkySoft),
-                if (borderColor == AegisCardBorder) AegisCardBorder else borderColor,
-                listOf(AegisPrimaryCyan, AegisElectricBlue),
-                AegisPrimaryCyan.copy(alpha = 0.16f)
-            )
-            CyberCardTone.LAVENDER -> Quad(
-                listOf(AegisLavenderSoft, AegisLavenderSurface),
-                AegisLavenderBorder,
-                listOf(AegisPurple, AegisLavenderLight),
-                AegisPurple.copy(alpha = 0.16f)
-            )
-            CyberCardTone.GOLD -> Quad(
-                listOf(AegisChampagneSoft, AegisGoldDeepTint),
-                AegisGoldBorder,
-                listOf(AegisChampagneGold, AegisGoldBright),
-                AegisChampagneGold.copy(alpha = 0.18f)
-            )
-            CyberCardTone.EMERALD -> Quad(
-                listOf(AegisEmeraldSoft, AegisEmeraldSurface),
-                AegisEmeraldBorder,
-                listOf(AegisEmeraldTeal, AegisEmeraldBright),
-                AegisEmeraldTeal.copy(alpha = 0.16f)
-            )
-            CyberCardTone.INDIGO -> Quad(
-                listOf(AegisIndigoSoft, AegisIndigoSurface),
-                AegisIndigoBorder,
-                listOf(AegisIndigo, AegisIndigoBright),
-                AegisIndigo.copy(alpha = 0.16f)
-            )
-            CyberCardTone.HERO -> Quad(
-                listOf(
-                    Color(0xFFF6FAFF),
-                    Color(0xFFEDF4FF),
-                    Color(0xFFF2EEFF)
-                ),
-                AegisCardBorder,
-                listOf(AegisPrimaryCyan.copy(alpha = 0.55f), AegisPurple.copy(alpha = 0.55f)),
-                AegisPrimaryCyan.copy(alpha = 0.14f)
-            )
+    val (surfaceColor, resolvedBorder) = remember(resolvedTone, borderColor) {
+        when (resolvedTone) {
+            CyberCardTone.GOLD -> AegisChampagneSoft to AegisGoldBorder
+            CyberCardTone.EMERALD -> AegisEmeraldSoft to AegisEmeraldBorder
+            CyberCardTone.HERO -> AegisCardBackground to AegisCardBorder
+            CyberCardTone.LAVENDER -> AegisCardBackground to AegisCardBorder
+            CyberCardTone.INDIGO -> AegisCardBackground to AegisCardBorder
+            CyberCardTone.SKY -> {
+                val safeBorder = if (borderColor == AegisCardBorder) AegisCardBorder else borderColor
+                AegisCardBackground to safeBorder
+            }
         }
-        Quad(
-            Brush.verticalGradient(colors = style.first),
-            Brush.linearGradient(
-                colors = listOf(
-                    Color.White.copy(alpha = 0.94f),
-                    style.second.copy(alpha = 0.65f)
-                )
-            ),
-            Brush.horizontalGradient(colors = style.third),
-            style.fourth
-        )
     }
 
-    val shape = remember { RoundedCornerShape(24.dp) }
-    val cornerStart = when (resolvedTone) {
-        CyberCardTone.LAVENDER -> AegisPurple
-        CyberCardTone.GOLD -> AegisChampagneGold
-        CyberCardTone.EMERALD -> AegisEmeraldTeal
-        CyberCardTone.INDIGO -> AegisIndigo
-        else -> AegisPrimaryCyan
-    }
-    val cornerEnd = when (resolvedTone) {
-        CyberCardTone.LAVENDER -> AegisPrimaryCyan
-        CyberCardTone.GOLD -> AegisGoldBright
-        CyberCardTone.EMERALD -> AegisPrimaryCyan
-        CyberCardTone.INDIGO -> AegisPurple
-        else -> AegisPurple
-    }
+    val shape = remember { RoundedCornerShape(16.dp) }
     val cardModifier = modifier
         .fillMaxWidth()
-        .shadow(
-            elevation = if (resolvedTone == CyberCardTone.HERO) 10.dp else 6.dp,
-            shape = shape,
-            ambientColor = shadowTint,
-            spotColor = shadowTint
-        )
         .clip(shape)
-        .background(brush = bgBrush)
-        .border(BorderStroke(1.1.dp, borderBrush), shape)
-        .vipAnimatedCorners(
-            cornerRadius = 24.dp,
-            accentStart = cornerStart,
-            accentEnd = cornerEnd,
-            strokeWidth = 2.dp
-        )
+        .background(surfaceColor)
+        .border(BorderStroke(1.dp, resolvedBorder), shape)
         .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
 
     Column(modifier = cardModifier) {
-        if (resolvedTone != CyberCardTone.HERO) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(2.5.dp)
-                    .background(brush = stripeBrush)
-            )
-        }
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -286,144 +162,43 @@ private data class Quad<A, B, C, D>(
 )
 
 /**
- * Shared VIP Corner Animation Modifier enforced strictly across Home, Settings/Edits,
- * Live Status, and Browser surfaces. Draws smooth breathing dual-tone luminous arcs & corner glints
- * along all 4 rounded corners without obscuring content or tap targets.
+ * Kept as a clean zero-overhead no-op in the flat Material 3 redesign so all call sites stay intact
+ * without distracting animated corner glows or extra GPU overdraw.
  */
 @Composable
 fun Modifier.vipAnimatedCorners(
-    cornerRadius: Dp = 22.dp,
+    cornerRadius: Dp = 16.dp,
     accentStart: Color = AegisPrimaryCyan,
-    accentEnd: Color = AegisPurple,
-    strokeWidth: Dp = 2.dp
-): Modifier {
-    val transition = rememberInfiniteTransition(label = "VipCornerMotion")
-    val pulseState = transition.animateFloat(
-        initialValue = 0.45f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 2200, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "VipCornerPulse"
-    )
-    val sweepShiftState = transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 3600, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart
-        ),
-        label = "VipCornerSweep"
-    )
-
-    return this.drawWithContent {
-        drawContent()
-        val pulse = pulseState.value
-        val sweepShift = sweepShiftState.value
-        val w = size.width
-        val h = size.height
-        val r = cornerRadius.toPx().coerceAtMost(minOf(w, h) * 0.42f)
-        val arcBox = Size(r * 2f, r * 2f)
-        val inset = strokeWidth.toPx() * 0.55f
-        val stroke = Stroke(width = strokeWidth.toPx(), cap = StrokeCap.Round)
-
-        val sweepX = w * sweepShift
-        val primaryBrush = Brush.linearGradient(
-            colors = listOf(
-                accentStart.copy(alpha = 0.85f * pulse),
-                AegisGoldBright.copy(alpha = 0.65f * pulse),
-                accentEnd.copy(alpha = 0.85f * pulse)
-            ),
-            start = Offset(sweepX - w * 0.5f, 0f),
-            end = Offset(sweepX + w * 0.5f, h)
-        )
-
-        // Top-Left corner luminous arc
-        drawArc(
-            brush = primaryBrush,
-            startAngle = 180f,
-            sweepAngle = 72f,
-            useCenter = false,
-            topLeft = Offset(inset, inset),
-            size = arcBox,
-            style = stroke
-        )
-        // Top-Right corner luminous arc
-        drawArc(
-            brush = primaryBrush,
-            startAngle = 288f,
-            sweepAngle = 72f,
-            useCenter = false,
-            topLeft = Offset(w - r * 2f - inset, inset),
-            size = arcBox,
-            style = stroke
-        )
-        // Bottom-Right corner luminous arc
-        drawArc(
-            brush = primaryBrush,
-            startAngle = 18f,
-            sweepAngle = 72f,
-            useCenter = false,
-            topLeft = Offset(w - r * 2f - inset, h - r * 2f - inset),
-            size = arcBox,
-            style = stroke
-        )
-        // Bottom-Left corner luminous arc
-        drawArc(
-            brush = primaryBrush,
-            startAngle = 108f,
-            sweepAngle = 72f,
-            useCenter = false,
-            topLeft = Offset(inset, h - r * 2f - inset),
-            size = arcBox,
-            style = stroke
-        )
-
-        // Delicate sparkling pinpoints on diagonal corners
-        val dotRadius = 2.1.dp.toPx() * (0.8f + 0.35f * pulse)
-        drawCircle(
-            color = accentStart.copy(alpha = 0.65f * pulse),
-            radius = dotRadius,
-            center = Offset(r * 0.36f, r * 0.36f)
-        )
-        drawCircle(
-            color = accentEnd.copy(alpha = 0.65f * pulse),
-            radius = dotRadius,
-            center = Offset(w - r * 0.36f, h - r * 0.36f)
-        )
-    }
-}
+    accentEnd: Color = AegisPrimaryCyan,
+    strokeWidth: Dp = 1.dp
+): Modifier = this
 
 @Composable
 fun LuxurySectionHeader(
     title: String,
-    accentColor: Color = AegisChampagneGold,
+    accentColor: Color = AegisTextMuted,
     modifier: Modifier = Modifier
 ) {
     Row(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 2.dp, vertical = 2.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
             modifier = Modifier
-                .width(22.dp)
-                .height(3.dp)
-                .clip(RoundedCornerShape(2.dp))
-                .background(
-                    brush = Brush.horizontalGradient(
-                        colors = listOf(accentColor, accentColor.copy(alpha = 0.55f))
-                    )
-                )
+                .size(6.dp)
+                .clip(RoundedCornerShape(50))
+                .background(accentColor)
         )
         Spacer(modifier = Modifier.width(8.dp))
         Text(
             text = title.uppercase(),
-            color = accentColor,
-            fontSize = 11.sp,
-            fontWeight = FontWeight.Bold,
+            color = AegisTextSecondary,
+            fontSize = 11.5.sp,
+            fontWeight = FontWeight.SemiBold,
             fontFamily = ClassicalBodyFont,
-            letterSpacing = 1.2.sp
+            letterSpacing = 0.9.sp
         )
     }
 }
@@ -437,17 +212,11 @@ fun MetricTile(
     modifier: Modifier = Modifier,
     caption: String? = null
 ) {
-    val tileTone = when (accentColor) {
-        AegisPurple, AegisLavenderLight -> CyberCardTone.LAVENDER
-        AegisChampagneGold, AegisGoldBright -> CyberCardTone.GOLD
-        AegisEmeraldTeal, AegisEmeraldBright -> CyberCardTone.EMERALD
-        AegisIndigo, AegisIndigoBright -> CyberCardTone.INDIGO
-        else -> CyberCardTone.SKY
-    }
     CyberCard(
         modifier = modifier,
-        borderColor = accentColor.copy(alpha = 0.45f),
-        tone = tileTone
+        borderColor = AegisCardBorder,
+        tone = CyberCardTone.SKY,
+        contentPadding = 14.dp
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -456,27 +225,23 @@ fun MetricTile(
         ) {
             Text(
                 text = title.uppercase(),
-                color = AegisTextSecondary,
-                fontSize = 10.sp,
-                fontWeight = FontWeight.Bold,
+                color = AegisTextMuted,
+                fontSize = 10.5.sp,
+                fontWeight = FontWeight.SemiBold,
                 fontFamily = ClassicalBodyFont,
-                letterSpacing = 0.9.sp
+                letterSpacing = 0.7.sp
             )
             Box(
                 modifier = Modifier
-                    .size(36.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(
-                        brush = Brush.linearGradient(
-                            colors = listOf(accentColor, accentColor.copy(alpha = 0.72f))
-                        )
-                    ),
+                    .size(34.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(accentColor.copy(alpha = 0.11f)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
-                    tint = AegisOnPrimaryWhite,
+                    tint = accentColor,
                     modifier = Modifier.size(18.dp)
                 )
             }
@@ -484,7 +249,7 @@ fun MetricTile(
         Text(
             text = value,
             color = AegisTextPrimary,
-            fontSize = 26.sp,
+            fontSize = 24.sp,
             fontWeight = FontWeight.Bold,
             fontFamily = ClassicalDisplayFont,
             modifier = Modifier.padding(top = 8.dp)
@@ -492,23 +257,11 @@ fun MetricTile(
         if (caption != null) {
             Text(
                 text = caption,
-                color = AegisTextMuted,
+                color = AegisTextSecondary,
                 fontSize = 12.sp,
                 fontFamily = ClassicalBodyFont,
-                modifier = Modifier.padding(top = 3.dp)
+                modifier = Modifier.padding(top = 2.dp)
             )
         }
-        Spacer(modifier = Modifier.height(8.dp))
-        Box(
-            modifier = Modifier
-                .width(42.dp)
-                .height(3.5.dp)
-                .clip(RoundedCornerShape(2.dp))
-                .background(
-                    brush = Brush.horizontalGradient(
-                        colors = listOf(accentColor, AegisChampagneGold)
-                    )
-                )
-        )
     }
 }

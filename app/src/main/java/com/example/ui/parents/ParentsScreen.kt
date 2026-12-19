@@ -122,6 +122,7 @@ import com.example.data.repository.ChildLiveThumbnail
 import com.example.data.repository.ParentChildRepository
 import com.example.data.repository.RemotePolicySettings
 import com.example.services.protection.ParentChildSyncController
+import com.example.ui.auth.EmailPasswordAuthCard
 import com.example.ui.auth.GoogleSignInManager
 import com.example.ui.components.CyberCard
 import com.example.ui.components.CyberCardTone
@@ -228,6 +229,9 @@ fun ParentsScreen(
     val antiTamperEnabled by preferences.antiTamperEnabled.collectAsState()
 
     var isSigningIn by remember { mutableStateOf(false) }
+    var showEmailAuthCard by remember { mutableStateOf(false) }
+    var emailAuthError by remember { mutableStateOf<String?>(null) }
+    var emailAuthInfo by remember { mutableStateOf<String?>(null) }
     var isWorking by remember { mutableStateOf(false) }
     var statusMessage by remember { mutableStateOf<String?>(null) }
     var pairingInput by remember { mutableStateOf("") }
@@ -422,41 +426,68 @@ fun ParentsScreen(
                             tone = CyberCardTone.SKY,
                             borderColor = AegisCardBorder,
                             modifier = Modifier
-                                .weight(1.18f)
+                                .weight(1.22f)
                                 .fillMaxHeight()
                                 .testTag("parents_signin_card")
                         ) {
-                            Button(
-                                onClick = signInWithGoogle,
-                                enabled = !isSigningIn,
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = AegisPrimaryCyan,
-                                    contentColor = AegisOnPrimaryWhite
-                                ),
-                                shape = RoundedCornerShape(10.dp),
-                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(48.dp)
-                                    .testTag("parents_google_signin_button")
-                            ) {
-                                if (isSigningIn) {
-                                    CircularProgressIndicator(
-                                        modifier = Modifier.size(16.dp),
-                                        color = AegisOnPrimaryWhite,
-                                        strokeWidth = 2.dp
-                                    )
-                                } else {
-                                    Icon(
-                                        imageVector = Icons.Default.SupervisorAccount,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(15.dp)
-                                    )
-                                    Spacer(modifier = Modifier.width(5.dp))
+                            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Button(
+                                    onClick = signInWithGoogle,
+                                    enabled = !isSigningIn,
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = AegisPrimaryCyan,
+                                        contentColor = AegisOnPrimaryWhite
+                                    ),
+                                    shape = RoundedCornerShape(10.dp),
+                                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(48.dp)
+                                        .testTag("parents_google_signin_button")
+                                ) {
+                                    if (isSigningIn) {
+                                        CircularProgressIndicator(
+                                            modifier = Modifier.size(16.dp),
+                                            color = AegisOnPrimaryWhite,
+                                            strokeWidth = 2.dp
+                                        )
+                                    } else {
+                                        Icon(
+                                            imageVector = Icons.Default.SupervisorAccount,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(15.dp)
+                                        )
+                                        Spacer(modifier = Modifier.width(5.dp))
+                                        Text(
+                                            text = "Google Sign-In",
+                                            fontSize = 11.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            maxLines = 1,
+                                            softWrap = false
+                                        )
+                                    }
+                                }
+                                OutlinedButton(
+                                    onClick = {
+                                        AegisSoundEffects.playTap(context)
+                                        emailAuthError = null
+                                        emailAuthInfo = null
+                                        showEmailAuthCard = !showEmailAuthCard
+                                    },
+                                    enabled = !isSigningIn,
+                                    shape = RoundedCornerShape(10.dp),
+                                    border = BorderStroke(1.dp, AegisCardBorder),
+                                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(48.dp)
+                                        .testTag("parents_email_signin_toggle")
+                                ) {
                                     Text(
-                                        text = "Google Sign-In",
+                                        text = if (showEmailAuthCard) "Hide Email Sign-In" else "Email & Password",
+                                        color = AegisPrimaryCyan,
                                         fontSize = 11.sp,
-                                        fontWeight = FontWeight.Bold,
+                                        fontWeight = FontWeight.SemiBold,
                                         maxLines = 1,
                                         softWrap = false
                                     )
@@ -593,6 +624,77 @@ fun ParentsScreen(
                             )
                         }
                     }
+                }
+
+                // Expandable Email & Password Sign-In / Create Account card
+                AnimatedVisibility(visible = currentUser == null && showEmailAuthCard) {
+                    EmailPasswordAuthCard(
+                        isLoading = isSigningIn,
+                        errorMessage = emailAuthError,
+                        infoMessage = emailAuthInfo,
+                        onSignIn = { email, password ->
+                            isSigningIn = true
+                            emailAuthError = null
+                            emailAuthInfo = null
+                            GoogleSignInManager.signInWithEmail(
+                                context = context,
+                                email = email,
+                                password = password,
+                                scope = scope,
+                                onAuthSuccess = {
+                                    isSigningIn = false
+                                    showEmailAuthCard = false
+                                    syncController?.ensureStarted()
+                                    Toast.makeText(context, "Signed in as Guardian!", Toast.LENGTH_SHORT).show()
+                                },
+                                onAuthError = { msg ->
+                                    isSigningIn = false
+                                    emailAuthError = msg
+                                }
+                            )
+                        },
+                        onCreateAccount = { email, password, displayName ->
+                            isSigningIn = true
+                            emailAuthError = null
+                            emailAuthInfo = null
+                            GoogleSignInManager.createAccountWithEmail(
+                                context = context,
+                                email = email,
+                                password = password,
+                                displayName = displayName,
+                                scope = scope,
+                                onAuthSuccess = {
+                                    isSigningIn = false
+                                    showEmailAuthCard = false
+                                    syncController?.ensureStarted()
+                                    Toast.makeText(context, "Guardian account created!", Toast.LENGTH_SHORT).show()
+                                },
+                                onAuthError = { msg ->
+                                    isSigningIn = false
+                                    emailAuthError = msg
+                                }
+                            )
+                        },
+                        onResetPassword = { email ->
+                            isSigningIn = true
+                            emailAuthError = null
+                            emailAuthInfo = null
+                            GoogleSignInManager.sendPasswordReset(
+                                context = context,
+                                email = email,
+                                scope = scope,
+                                onSuccess = { msg ->
+                                    isSigningIn = false
+                                    emailAuthInfo = msg
+                                },
+                                onError = { msg ->
+                                    isSigningIn = false
+                                    emailAuthError = msg
+                                }
+                            )
+                        },
+                        modifier = Modifier.widthIn(max = 600.dp)
+                    )
                 }
 
                 // Inline concise recovery status when triggered

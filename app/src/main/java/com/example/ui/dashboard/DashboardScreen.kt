@@ -154,6 +154,7 @@ import com.example.ui.theme.AegisChampagneGold
 import com.example.ui.theme.AegisChampagneSoft
 import com.example.ui.theme.AegisElectricBlue
 import com.example.ui.theme.AegisEmeraldBorder
+import com.example.ui.theme.AegisEmeraldSoft
 import com.example.ui.theme.AegisEmeraldTeal
 import com.example.ui.theme.AegisGoldBorder
 import com.example.ui.theme.AegisGoldBright
@@ -896,7 +897,7 @@ fun DashboardScreen(
 
                 // 1. Pure VIP Shield-Only Sanctuary Hero Widget
                 item(key = "home_hero_shield") {
-                    val heroShape = RoundedCornerShape(34.dp)
+                    val heroShape = RoundedCornerShape(20.dp)
                     Surface(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -905,44 +906,19 @@ fun DashboardScreen(
                                 scaleX = cardPulseScale.value
                                 scaleY = cardPulseScale.value
                             }
-                            .shadow(
-                                elevation = heroElevation,
-                                shape = heroShape,
-                                ambientColor = heroShadowColor,
-                                spotColor = heroShadowColor
-                            )
-                            .vipAnimatedCorners(
-                                cornerRadius = 34.dp,
-                                accentStart = if (isOn) AegisElectricBlue else AegisPrimaryCyan,
-                                accentEnd = AegisPurple,
-                                strokeWidth = 2.2.dp
-                            )
                             .testTag("vip_quantum_shield_card"),
                         shape = heroShape,
-                        color = Color.Transparent,
+                        color = if (isOn) AegisEmeraldSoft else AegisCardBackground,
+                        shadowElevation = 0.dp,
                         border = BorderStroke(
-                            width = 1.4.dp,
-                            brush = Brush.linearGradient(
-                                colors = listOf(
-                                    Color.White.copy(alpha = 0.96f),
-                                    if (isOn) AegisElectricBlue.copy(alpha = 0.62f) else heroBorderEnd
-                                )
-                            )
+                            width = 1.dp,
+                            color = if (isOn) AegisEmeraldTeal.copy(alpha = 0.30f) else AegisCardBorder
                         )
                     ) {
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .background(
-                                    brush = Brush.verticalGradient(
-                                        colors = listOf(
-                                            Color(0xFFAEE2FF), // Charming Luminous Sky Blue Top
-                                            Color(0xFFCDEEFF), // Radiant Soft Sky Mid
-                                            Color(0xFFEAF6FF)  // Airy Pearl Sky Base
-                                        )
-                                    )
-                                )
-                                .padding(horizontal = 20.dp, vertical = 18.dp),
+                                .padding(horizontal = 20.dp, vertical = 20.dp),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             // Top Status & Sensitivity Row
@@ -1224,37 +1200,17 @@ fun DashboardScreen(
                             Spacer(modifier = Modifier.height(16.dp))
 
                             // ─── PURE ANIMATED VIP CAPSULE ACTION BUTTON (No Switch UI) ───
-                            val capsuleShape = RoundedCornerShape(50)
+                            val capsuleShape = RoundedCornerShape(16.dp)
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(64.dp)
+                                    .height(58.dp)
                                     .graphicsLayer {
                                         scaleX = buttonBounceScale.value
                                         scaleY = buttonBounceScale.value
                                     }
-                                    .shadow(
-                                        elevation = if (isOn) 14.dp else 9.dp,
-                                        shape = capsuleShape,
-                                        ambientColor = buttonGradStart.copy(alpha = 0.36f),
-                                        spotColor = buttonGradEnd.copy(alpha = 0.36f)
-                                    )
                                     .clip(capsuleShape)
-                                    .background(
-                                        brush = Brush.horizontalGradient(
-                                            colors = listOf(buttonGradStart, buttonGradEnd)
-                                        )
-                                    )
-                                    .border(
-                                        width = 1.2.dp,
-                                        brush = Brush.linearGradient(
-                                            colors = listOf(
-                                                Color.White.copy(alpha = 0.80f),
-                                                Color.White.copy(alpha = 0.25f)
-                                            )
-                                        ),
-                                        shape = capsuleShape
-                                    )
+                                    .background(buttonGradStart)
                                     .clickable { requestShieldToggle(!isOn) }
                                     .testTag("master_protection_switch"),
                                 contentAlignment = Alignment.Center
@@ -1619,91 +1575,6 @@ fun DashboardScreen(
                                             .height(6.dp)
                                             .clip(RoundedCornerShape(3.dp))
                                             .testTag("home_sakeaura_progress_bar")
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-
-                if (isPiqoraxInstalled) {
-                    item(key = "home_piqorax_companion") {
-                        CyberCard(
-                            borderColor = AegisGoldBorder,
-                            tone = CyberCardTone.HERO,
-                            contentPadding = 14.dp,
-                            modifier = Modifier
-                                .widthIn(max = 560.dp)
-                                .testTag("home_piqorax_companion_card")
-                        ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween
-                            ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .padding(end = 12.dp)
-                                ) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(44.dp)
-                                            .clip(RoundedCornerShape(12.dp))
-                                            .background(AegisChampagneSoft),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Default.VerifiedUser,
-                                            contentDescription = "Piqorax Study Companion",
-                                            tint = AegisChampagneGold,
-                                            modifier = Modifier.size(22.dp)
-                                        )
-                                    }
-                                    Spacer(modifier = Modifier.width(12.dp))
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Text(
-                                            text = "Piqorax Study Companion",
-                                            color = AegisTextPrimary,
-                                            fontSize = 14.5.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            fontFamily = ClassicalDisplayFont,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-                                        Text(
-                                            text = "Connect PiqoraX • Coin lock & app blocker",
-                                            color = AegisTextSecondary,
-                                            fontSize = 11.5.sp,
-                                            fontFamily = ClassicalBodyFont,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-                                    }
-                                }
-                                Button(
-                                    onClick = {
-                                        AegisSoundEffects.playTap(context)
-                                        onNavigateToPiqorax()
-                                    },
-                                    colors = ButtonDefaults.buttonColors(
-                                        containerColor = AegisChampagneGold,
-                                        contentColor = AegisOnPrimaryWhite
-                                    ),
-                                    shape = RoundedCornerShape(14.dp),
-                                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp),
-                                    modifier = Modifier
-                                        .height(48.dp)
-                                        .widthIn(min = 96.dp)
-                                        .testTag("home_open_piqorax_button")
-                                ) {
-                                    Text(
-                                        text = "CONNECT",
-                                        fontSize = 11.5.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        maxLines = 1,
-                                        softWrap = false
                                     )
                                 }
                             }
@@ -2401,29 +2272,18 @@ private fun HomeOneTapFeatureTile(
     testTag: String,
     modifier: Modifier = Modifier
 ) {
-    val tileShape = RoundedCornerShape(18.dp)
+    val tileShape = RoundedCornerShape(16.dp)
     Surface(
         onClick = onClick,
         shape = tileShape,
-        color = if (active) accentColor.copy(alpha = 0.14f) else AegisCardBackground.copy(alpha = 0.92f),
+        color = if (active) accentColor.copy(alpha = 0.08f) else AegisCardBackground,
+        shadowElevation = 0.dp,
         border = BorderStroke(
-            width = if (active) 1.5.dp else 1.dp,
-            color = if (active) accentColor else borderColor.copy(alpha = 0.85f)
+            width = 1.dp,
+            color = if (active) accentColor.copy(alpha = 0.45f) else AegisCardBorder
         ),
         modifier = modifier
             .heightIn(min = 76.dp)
-            .shadow(
-                elevation = if (active) 6.dp else 3.dp,
-                shape = tileShape,
-                ambientColor = accentColor.copy(alpha = 0.14f),
-                spotColor = accentColor.copy(alpha = 0.14f)
-            )
-            .vipAnimatedCorners(
-                cornerRadius = 18.dp,
-                accentStart = accentColor,
-                accentEnd = borderColor,
-                strokeWidth = 1.6.dp
-            )
             .testTag(testTag)
     ) {
         Column(

@@ -496,9 +496,6 @@ private fun UnlockedEditsContent(
         item(key = "edits_profile_auto_switch") {
             ProfileAutoSwitcherCard(preferences = preferences)
         }
-        item(key = "edits_quick_tile_mode") {
-            QuickTileModeCard(preferences = preferences)
-        }
         // 1. AI Classification
         item(key = "edits_header_ai") {
             SettingsExpandableGroupHeader(

@@ -191,28 +191,13 @@ fun SecurityHistoryScreen(
             ) {
                 // 1. Sculpted Arch-Capsule Blocked Applications Card
                 item {
-                    val ledgerCardShape = RoundedCornerShape(
-                        topStart = 28.dp,
-                        topEnd = 14.dp,
-                        bottomStart = 14.dp,
-                        bottomEnd = 28.dp
-                    )
+                    val ledgerCardShape = RoundedCornerShape(16.dp)
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .shadow(
-                                elevation = 7.dp,
-                                shape = ledgerCardShape,
-                                ambientColor = AegisPurple.copy(alpha = 0.16f),
-                                spotColor = AegisPurple.copy(alpha = 0.16f)
-                            )
                             .clip(ledgerCardShape)
-                            .background(
-                                brush = Brush.verticalGradient(
-                                    colors = listOf(AegisLavenderSoft, AegisLavenderSurface)
-                                )
-                            )
-                            .border(1.2.dp, AegisLavenderBorder, ledgerCardShape)
+                            .background(AegisCardBackground)
+                            .border(1.dp, AegisCardBorder, ledgerCardShape)
                             .padding(16.dp)
                     ) {
                         Text(
@@ -328,30 +313,16 @@ fun SecurityHistoryScreen(
 
                 // 2. Security History Horizontal 1-Tap Open/Close Control
                 item {
-                    val toggleShape = RoundedCornerShape(22.dp)
+                    val toggleShape = RoundedCornerShape(16.dp)
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
                             .heightIn(min = 60.dp)
-                            .shadow(
-                                elevation = 6.dp,
-                                shape = toggleShape,
-                                ambientColor = AegisPrimaryCyan.copy(alpha = 0.16f),
-                                spotColor = AegisPurple.copy(alpha = 0.16f)
-                            )
                             .clip(toggleShape)
-                            .background(
-                                brush = Brush.horizontalGradient(
-                                    colors = listOf(
-                                        Color(0xFFF9FCFF),
-                                        AegisLavenderSoft,
-                                        AegisChampagneSoft.copy(alpha = 0.72f)
-                                    )
-                                )
-                            )
+                            .background(AegisCardBackground)
                             .border(
-                                width = 1.2.dp,
-                                color = if (isHistoryExpanded) AegisPrimaryCyan.copy(alpha = 0.55f) else AegisLavenderBorder,
+                                width = 1.dp,
+                                color = if (isHistoryExpanded) AegisPrimaryCyan.copy(alpha = 0.45f) else AegisCardBorder,
                                 shape = toggleShape
                             )
                             .clickable { isHistoryExpanded = !isHistoryExpanded }
@@ -368,11 +339,7 @@ fun SecurityHistoryScreen(
                                 modifier = Modifier
                                     .size(38.dp)
                                     .clip(RoundedCornerShape(12.dp))
-                                    .background(
-                                        brush = Brush.linearGradient(
-                                            colors = listOf(AegisPrimaryCyan, AegisPurple)
-                                        )
-                                    ),
+                                    .background(AegisPrimaryCyan),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(

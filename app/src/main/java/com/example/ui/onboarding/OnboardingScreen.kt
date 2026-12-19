@@ -94,6 +94,7 @@ import com.example.ui.theme.AegisCardBackground
 import com.example.ui.theme.AegisCardBorder
 import com.example.ui.theme.AegisChampagneGold
 import com.example.ui.theme.AegisDangerRed
+import com.example.ui.theme.AegisGoldBorder
 import com.example.ui.theme.AegisLavenderBorder
 import com.example.ui.theme.AegisOnPrimaryWhite
 import com.example.ui.theme.AegisPrimaryCyan
@@ -409,11 +410,11 @@ private fun GuardianKeySetupStepCard(
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .widthIn(max = 500.dp)
-            .shadow(10.dp, RoundedCornerShape(26.dp), ambientColor = AegisChampagneGold.copy(alpha = 0.16f)),
-        shape = RoundedCornerShape(26.dp),
-        color = Color.White,
-        border = androidx.compose.foundation.BorderStroke(1.2.dp, AegisChampagneGold.copy(alpha = 0.45f))
+            .widthIn(max = 500.dp),
+        shape = RoundedCornerShape(20.dp),
+        color = AegisCardBackground,
+        shadowElevation = 0.dp,
+        border = androidx.compose.foundation.BorderStroke(1.dp, AegisGoldBorder)
     ) {
         Column(
             modifier = Modifier
@@ -773,7 +774,6 @@ private fun WelcomeStepContent(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(54.dp)
-                .shadow(10.dp, RoundedCornerShape(18.dp), ambientColor = AegisPrimaryCyan.copy(alpha = 0.3f))
                 .testTag("onboarding_get_started_button"),
             colors = ButtonDefaults.buttonColors(
                 containerColor = when (selectedOption) {
@@ -783,7 +783,7 @@ private fun WelcomeStepContent(
                 },
                 contentColor = AegisOnPrimaryWhite
             ),
-            shape = RoundedCornerShape(18.dp)
+            shape = RoundedCornerShape(14.dp)
         ) {
             Text(
                 text = when (selectedOption) {
@@ -877,8 +877,8 @@ private fun HighlightPill(
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(18.dp),
-        color = Color(0xFFF9FBFF),
-        border = androidx.compose.foundation.BorderStroke(1.dp, AegisLavenderBorder.copy(alpha = 0.6f))
+        color = AegisCardBackground,
+        border = androidx.compose.foundation.BorderStroke(1.dp, AegisCardBorder)
     ) {
         Row(
             modifier = Modifier
@@ -941,11 +941,11 @@ private fun PermissionSingleStepCard(
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .widthIn(max = 500.dp)
-            .shadow(10.dp, RoundedCornerShape(26.dp), ambientColor = accentColor.copy(alpha = 0.15f)),
-        shape = RoundedCornerShape(26.dp),
-        color = Color.White,
-        border = androidx.compose.foundation.BorderStroke(1.2.dp, accentColor.copy(alpha = 0.35f))
+            .widthIn(max = 500.dp),
+        shape = RoundedCornerShape(20.dp),
+        color = AegisCardBackground,
+        shadowElevation = 0.dp,
+        border = androidx.compose.foundation.BorderStroke(1.dp, AegisCardBorder)
     ) {
         Column(
             modifier = Modifier
@@ -1155,13 +1155,12 @@ private fun SetupCompleteContent(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(54.dp)
-                .shadow(10.dp, RoundedCornerShape(16.dp), ambientColor = AegisPrimaryCyan.copy(alpha = 0.3f))
                 .testTag("onboarding_continue_button"),
             colors = ButtonDefaults.buttonColors(
                 containerColor = AegisPrimaryCyan,
                 contentColor = AegisOnPrimaryWhite
             ),
-            shape = RoundedCornerShape(16.dp)
+            shape = RoundedCornerShape(14.dp)
         ) {
             Text(
                 text = "ENTER SHEILDLENZ HOME",

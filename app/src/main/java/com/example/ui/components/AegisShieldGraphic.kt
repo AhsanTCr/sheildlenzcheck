@@ -53,7 +53,7 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 
-private val DeepRoyalShadow = Color(0xFF152A5E)
+private val DeepRoyalShadow = Color(0xFF0F172A)
 
 /**
  * Projects a point on a tilted 3D circular/elliptical orbit into 2D screen coordinates + depth Z.
@@ -313,7 +313,7 @@ fun AegisShieldGraphic(
         targetValue = when {
             isThreatActive -> AegisDangerRed
             isProtected -> AegisPrimaryCyan
-            else -> Color(0xFF6B86C4)
+            else -> Color(0xFF64748B)
         },
         animationSpec = tween(460),
         label = "ShieldPrimary"
@@ -343,7 +343,7 @@ fun AegisShieldGraphic(
         targetValue = when {
             isThreatActive -> AegisRedGlow
             isProtected -> AegisCyanGlow
-            else -> Color(0x2E7C5CFA)
+            else -> Color(0x244F46E5)
         },
         animationSpec = tween(460),
         label = "ShieldGlow"
@@ -487,9 +487,9 @@ fun AegisShieldGraphic(
                 drawRect(
                     brush = Brush.verticalGradient(
                         colors = if (isProtected) {
-                            listOf(Color(0xFFFFFFFF), Color(0xFFDCEBFF), Color(0xFFE7D8FF))
+                            listOf(Color(0xFFFFFFFF), Color(0xFFE6F7F5), Color(0xFFEEF2FF))
                         } else {
-                            listOf(Color(0xFFFFFFFF), Color(0xFFEAF1FF), Color(0xFFF0E8FF))
+                            listOf(Color(0xFFFFFFFF), Color(0xFFF1F5F9), Color(0xFFE2E8F0))
                         }
                     )
                 )
@@ -558,7 +558,7 @@ fun AegisShieldGraphic(
                     colors = if (isProtected) {
                         listOf(AegisElectricBlue, AegisPrimaryCyan, AegisPurple)
                     } else {
-                        listOf(Color(0xFF93ACE6), Color(0xFF8C77F5))
+                        listOf(Color(0xFF64748B), Color(0xFF475569))
                     },
                     start = Offset(center.x - coreRadius, center.y - coreRadius),
                     end = Offset(center.x + coreRadius, center.y + coreRadius)

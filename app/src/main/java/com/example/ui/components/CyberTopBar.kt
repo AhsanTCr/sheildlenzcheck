@@ -48,14 +48,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.ui.theme.AegisCardBackground
 import com.example.ui.theme.AegisCardBorder
-import com.example.ui.theme.AegisChampagneGold
-import com.example.ui.theme.AegisElectricBlue
-import com.example.ui.theme.AegisGoldBright
-import com.example.ui.theme.AegisLavenderBorder
-import com.example.ui.theme.AegisOnPrimaryWhite
+import com.example.ui.theme.AegisIndigoBorder
 import com.example.ui.theme.AegisPrimaryCyan
-import com.example.ui.theme.AegisPurple
+import com.example.ui.theme.AegisSkySoft
+import com.example.ui.theme.AegisSurfaceElevated
 import com.example.ui.theme.AegisTextPrimary
 import com.example.ui.theme.AegisTextSecondary
 import com.example.ui.theme.ClassicalBodyFont
@@ -71,28 +69,15 @@ fun CyberTopBar(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .shadow(
-                elevation = 3.dp,
-                ambientColor = AegisPurple.copy(alpha = 0.08f),
-                spotColor = AegisPrimaryCyan.copy(alpha = 0.08f)
-            )
-            .background(
-                brush = Brush.horizontalGradient(
-                    colors = listOf(
-                        Color(0xFFF6FAFF),
-                        Color(0xFFF2EEFF),
-                        Color(0xFFF5F9FF)
-                    )
-                )
-            )
+            .background(AegisCardBackground)
             .statusBarsPadding()
             .testTag("sheildlenz_compact_top_bar")
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = 54.dp)
-                .padding(horizontal = 14.dp, vertical = 5.dp),
+                .heightIn(min = 56.dp)
+                .padding(horizontal = 16.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
@@ -110,9 +95,9 @@ fun CyberTopBar(
                         Box(
                             modifier = Modifier
                                 .size(36.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(Color.White.copy(alpha = 0.85f))
-                                .border(1.dp, AegisCardBorder, RoundedCornerShape(12.dp)),
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(AegisSurfaceElevated)
+                                .border(1.dp, AegisCardBorder, RoundedCornerShape(10.dp)),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
@@ -125,7 +110,7 @@ fun CyberTopBar(
                     }
                     Spacer(modifier = Modifier.width(8.dp))
                 } else {
-                    AnimatedTopBarShieldIcon()
+                    TopBarShieldEmblem()
                     Spacer(modifier = Modifier.width(12.dp))
                 }
 
@@ -134,19 +119,9 @@ fun CyberTopBar(
                     verticalArrangement = Arrangement.Center
                 ) {
                     Text(
-                        text = "SHEILDLENZ",
-                        color = AegisPurple,
-                        fontSize = 9.5.sp,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 1.4.sp,
-                        fontFamily = ClassicalBodyFont,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Text(
                         text = title,
                         color = AegisTextPrimary,
-                        fontSize = 18.sp,
+                        fontSize = 19.sp,
                         fontWeight = FontWeight.Bold,
                         fontFamily = ClassicalDisplayFont,
                         maxLines = 1,
@@ -156,7 +131,7 @@ fun CyberTopBar(
                         Text(
                             text = subtitle,
                             color = AegisTextSecondary,
-                            fontSize = 11.sp,
+                            fontSize = 11.5.sp,
                             fontWeight = FontWeight.Medium,
                             fontFamily = ClassicalBodyFont,
                             maxLines = 1,
@@ -173,90 +148,30 @@ fun CyberTopBar(
             )
         }
 
-        // Crisp hairline band edge
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(1.dp)
-                .background(
-                    brush = Brush.horizontalGradient(
-                        colors = listOf(
-                            AegisPrimaryCyan.copy(alpha = 0.25f),
-                            AegisLavenderBorder.copy(alpha = 0.55f),
-                            AegisChampagneGold.copy(alpha = 0.28f)
-                        )
-                    )
-                )
+                .background(AegisCardBorder)
         )
     }
 }
 
 @Composable
-private fun AnimatedTopBarShieldIcon() {
-    val infiniteTransition = rememberInfiniteTransition(label = "TopBarShieldAnim")
-    val ringRotationState = infiniteTransition.animateFloat(
-        initialValue = 0f,
-        targetValue = 360f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 5200, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart
-        ),
-        label = "TopBarRingRotation"
-    )
-    val pulseScaleState = infiniteTransition.animateFloat(
-        initialValue = 0.95f,
-        targetValue = 1.05f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1600, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "TopBarPulseScale"
-    )
-
+private fun TopBarShieldEmblem() {
     Box(
         modifier = Modifier
-            .size(36.dp)
-            .graphicsLayer {
-                val p = pulseScaleState.value
-                scaleX = p
-                scaleY = p
-            },
+            .size(34.dp)
+            .clip(RoundedCornerShape(10.dp))
+            .background(AegisSkySoft)
+            .border(1.dp, AegisIndigoBorder, RoundedCornerShape(10.dp)),
         contentAlignment = Alignment.Center
     ) {
-        Canvas(modifier = Modifier.size(36.dp)) {
-            rotate(degrees = ringRotationState.value) {
-                drawCircle(
-                    brush = Brush.sweepGradient(
-                        colors = listOf(
-                            AegisPrimaryCyan,
-                            AegisPurple,
-                            AegisChampagneGold,
-                            AegisGoldBright,
-                            AegisPrimaryCyan
-                        )
-                    ),
-                    radius = size.minDimension * 0.45f,
-                    style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round)
-                )
-            }
-        }
-        Box(
-            modifier = Modifier
-                .size(26.dp)
-                .clip(CircleShape)
-                .background(
-                    brush = Brush.linearGradient(
-                        colors = listOf(AegisPrimaryCyan, AegisElectricBlue, AegisPurple)
-                    )
-                ),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = Icons.Default.Shield,
-                contentDescription = "Sheildlenz crest",
-                tint = AegisOnPrimaryWhite,
-                modifier = Modifier.size(14.dp)
-            )
-        }
+        Icon(
+            imageVector = Icons.Default.Shield,
+            contentDescription = "Sheildlenz crest",
+            tint = AegisPrimaryCyan,
+            modifier = Modifier.size(18.dp)
+        )
     }
 }
